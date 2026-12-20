@@ -4,8 +4,7 @@ name: tests
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  push:  # every branch, so problems show before the pull request
 permissions:
   contents: read
 jobs:
@@ -20,3 +19,5 @@ jobs:
           cache: pip
       - run: bash scripts/setup.sh
       - run: .venv/bin/python -m pytest -q
+      # Fails if a results file the analysis needs was not committed
+      - run: .venv/bin/python src/analysis.py
