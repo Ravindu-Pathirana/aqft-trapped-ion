@@ -15,7 +15,7 @@
 ## Branches
 
 - Ravindu works on `Ravindu` and Himaya on `Himaya`. Nobody commits directly to `main`.
-- Finished work goes to `main` through a pull request, and the other person reviews it.
+- Finished work goes to `main` through a pull request, and the other person reviews it. GitHub runs every test on the pull request: merge only when they pass.
 - Before starting a task, bring in the latest `main`:
 
   ```bash

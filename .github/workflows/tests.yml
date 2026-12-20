@@ -1,0 +1,22 @@
+# Runs the setup script and every test on a clean Mac, like our own computers.
+# It has no keys, so it can never submit an emulator job.
+name: tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: bash scripts/setup.sh
+      - run: .venv/bin/python -m pytest -q
