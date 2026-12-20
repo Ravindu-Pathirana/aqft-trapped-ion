@@ -1,0 +1,7 @@
+run_id,device,task,n,d,x,shots
+h2-1le_A_n4_d2_x5,quantinuum:quantinuum:sim:h2-1le,A,4,2,5,200
+h2-1le_A_n4_d3_x5,quantinuum:quantinuum:sim:h2-1le,A,4,3,5,200
+h2-1le_A_n4_d4_x5,quantinuum:quantinuum:sim:h2-1le,A,4,4,5,200
+h2-1le_A_n8_d2_x5,quantinuum:quantinuum:sim:h2-1le,A,8,2,5,200
+h2-1le_A_n8_d3_x5,quantinuum:quantinuum:sim:h2-1le,A,8,3,5,200
+h2-1le_A_n8_d8_x5,quantinuum:quantinuum:sim:h2-1le,A,8,8,5,200
