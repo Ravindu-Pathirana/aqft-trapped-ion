@@ -81,3 +81,20 @@ def test_pytket_fallback_matches_qiskit(inverse):
     for d in (2, 3, 5):
         expected = Operator(aqft_qiskit(5, d, inverse)).reverse_qargs().data
         assert np.allclose(aqft_tket(5, d, inverse).get_unitary(), expected)
+
+
+@pytest.mark.parametrize("n", range(2, 11))
+def test_aqft_gets_closer_to_exact_as_d_grows(n):
+    """Task 2.2: a larger d keeps more rotations, so AQFT_d moves closer to the exact QFT.
+
+    Closeness is the overlap |Tr(U_exact^dagger U_d)| / 2**n (1 = identical).
+    The operator-norm distance is not used: it stays near its maximum of 2 for
+    small d and is therefore not strictly monotonic.
+    """
+    exact = Operator(aqft_qiskit(n)).data
+    overlaps = [
+        abs(np.trace(exact.conj().T @ Operator(aqft_qiskit(n, d)).data)) / 2**n
+        for d in range(1, n + 1)
+    ]
+    assert all(b > a for a, b in zip(overlaps, overlaps[1:])), overlaps
+    assert overlaps[-1] == pytest.approx(1.0)
