@@ -8,3 +8,6 @@ __pycache__/
 *.key
 *.token
 .DS_Store
+
+# Output of --dry-run
+results/dry_run_*.csv

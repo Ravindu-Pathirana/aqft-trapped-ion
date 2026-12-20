@@ -1,0 +1,6 @@
+#!/bin/sh
+# Commits are authored by the two of us only: reject AI co-author and attribution lines.
+if grep -iqE '^co-authored-by:.*(claude|anthropic)|generated with .*claude' "$1"; then
+    echo "Commit rejected: remove the AI attribution line from the message." >&2
+    exit 1
+fi
