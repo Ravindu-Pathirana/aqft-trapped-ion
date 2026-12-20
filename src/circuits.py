@@ -1,4 +1,4 @@
-"""QFT and approximate QFT (AQFT) circuit generators for Qiskit and pytket.
+"""QFT and approximate QFT (AQFT) circuit generator in Qiskit.
 
 Convention used throughout the project (see the proposal, Section 3.1):
 
@@ -11,19 +11,16 @@ Convention used throughout the project (see the proposal, Section 3.1):
   The swaps do not depend on d, so including them would add the same noise to
   every degree and hide the effect of d.
 
-The two builders produce the same logical circuit:
-``aqft_qiskit`` for local simulation in Qiskit Aer, and ``aqft_tket`` for the
-Quantinuum H2 target. pytket orders unitaries with qubit 0 as the most
-significant bit, so compare with ``Operator(qc).reverse_qargs()`` in Qiskit.
+The Guppy version is in src/guppy_circuits.py and the pytket one in
+src/fallback_pytket.py.
 """
 
 from __future__ import annotations
 
 import numpy as np
-from pytket import Circuit
 from qiskit import QuantumCircuit
 
-__all__ = ["aqft_qiskit", "aqft_tket", "rotation_count"]
+__all__ = ["aqft_qiskit", "rotation_count"]
 
 
 def _resolve_degree(n: int, d: int | None) -> int:
@@ -41,8 +38,8 @@ def _rotations(n: int, d: int):
     """Yield (k, control, target) for every kept R_k, in circuit order.
 
     Qubits are processed from n-1 down to 0. Qubit j gets H, then R_k for
-    k = 2 .. min(j+1, d), controlled by qubit j-k+1. Both builders use this,
-    so the Qiskit and pytket circuits cannot drift apart.
+    k = 2 .. min(j+1, d), controlled by qubit j-k+1. Shared by the Qiskit
+    builder and the pytket fallback.
     """
     for j in reversed(range(n)):
         yield None, None, j  # marker: Hadamard on qubit j
@@ -68,21 +65,6 @@ def aqft_qiskit(n: int, d: int | None = None, inverse: bool = False) -> QuantumC
         inv.name = qc.name
         return inv
     return qc
-
-
-def aqft_tket(n: int, d: int | None = None, inverse: bool = False) -> Circuit:
-    """Build the same circuit as aqft_qiskit in pytket.
-
-    pytket gives angles in half-turns, so CU1(2 / 2**k) is a 2*pi/2**k phase.
-    """
-    d_eff = _resolve_degree(n, d)
-    c = Circuit(n, name=f"{'IAQFT' if inverse else 'AQFT'}_{d_eff}_n{n}")
-    for k, control, target in _rotations(n, d_eff):
-        if k is None:
-            c.H(target)
-        else:
-            c.CU1(2 / 2**k, control, target)
-    return c.dagger() if inverse else c
 
 
 def rotation_count(n: int, d: int | None = None) -> int:

@@ -1,4 +1,4 @@
-"""Benchmark task circuits.
+"""Benchmark task circuits (Qiskit). The Guppy Task A is src.guppy_circuits.make_task_a.
 
 Task A (known-answer transform, QED-C style):
     Prepare the Fourier state QFT|x> using single-qubit gates only, apply the
@@ -13,17 +13,14 @@ so it is prepared with H then a phase P(2*pi * x / 2**(q+1)) on each qubit.
 from __future__ import annotations
 
 import numpy as np
-from pytket import Circuit
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector
 
-from src.circuits import aqft_qiskit, aqft_tket
+from src.circuits import aqft_qiskit
 
 __all__ = [
     "fourier_state_prep",
-    "fourier_state_prep_tket",
     "task_a",
-    "task_a_tket",
     "task_a_ideal_success",
     "task_a_inputs",
     "task_a_self_check",
@@ -58,18 +55,6 @@ def fourier_state_prep(n: int, x: int) -> QuantumCircuit:
     return qc
 
 
-def fourier_state_prep_tket(n: int, x: int) -> Circuit:
-    """pytket version of fourier_state_prep. pytket angles are in half-turns."""
-    x = _check_input(n, x)
-    c = Circuit(n, name=f"prep_x{x}_n{n}")
-    for q in range(n):
-        c.H(q)
-        turns = _phase_turns(x, q)
-        if turns:
-            c.U1(2 * turns, q)
-    return c
-
-
 def task_a(n: int, d: int | None, x: int) -> tuple[QuantumCircuit, str]:
     """Task A in Qiskit: prep QFT|x>, inverse AQFT_d, measure all qubits.
 
@@ -82,21 +67,6 @@ def task_a(n: int, d: int | None, x: int) -> tuple[QuantumCircuit, str]:
     qc.measure_all()
     qc.name = f"taskA_n{n}_d{n if d is None else min(d, n)}_x{x}"
     return qc, format(x, f"0{n}b")
-
-
-def task_a_tket(n: int, d: int | None, x: int) -> tuple[Circuit, tuple[int, ...]]:
-    """Task A in pytket, for the H2 emulator.
-
-    Qubit q is measured into bit q. Returns (circuit, expected counts key);
-    pytket counts keys are bit tuples ordered (c[0], c[1], ...).
-    """
-    x = _check_input(n, x)
-    c = Circuit(n, n, name=f"taskA_n{n}_d{n if d is None else min(d, n)}_x{x}")
-    c.append(fourier_state_prep_tket(n, x))
-    c.append(aqft_tket(n, d, inverse=True))
-    for q in range(n):
-        c.Measure(q, q)
-    return c, tuple((x >> q) & 1 for q in range(n))
 
 
 def task_a_ideal_success(n: int, d: int | None, x: int) -> float:
