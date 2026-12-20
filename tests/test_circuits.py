@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from qiskit.quantum_info import Operator, Statevector
+from qiskit.quantum_info import Operator, Statevector, average_gate_fidelity
 
 from src.circuits import aqft_qiskit, rotation_count
 from src.fallback_pytket import aqft_tket
@@ -32,7 +32,13 @@ def test_rotation_count():
 
 
 @pytest.mark.parametrize(
-    "n, x, d", [(n, x, d) for n, x in [(4, 5), (6, 37), (8, 200)] for d in range(2, n + 1)]
+    "n, x, d",
+    [
+        (n, x, d)
+        for n, inputs in [(4, (5, 2, 13)), (6, (37, 11, 58)), (8, (200, 77, 141))]
+        for x in inputs
+        for d in range(2, n + 1)
+    ],
 )
 def test_guppy_matches_qiskit(n, x, d):
     shots = 2000
@@ -43,6 +49,14 @@ def test_guppy_matches_qiskit(n, x, d):
     p = task_a_ideal_success(n, d, x)  # fourier_state_prep + inverse aqft_qiskit
     sigma = max(np.sqrt(max(p * (1 - p), 0) / shots), 1e-3)
     assert abs(got - p) < 3 * sigma + 0.01, (got, p)
+
+
+@pytest.mark.parametrize("n", [4, 6, 8])
+def test_fidelity_to_exact_rises_with_d(n):
+    exact = Operator(aqft_qiskit(n))
+    fidelity = [average_gate_fidelity(Operator(aqft_qiskit(n, d)), exact) for d in range(1, n + 1)]
+    assert all(a < b for a, b in zip(fidelity, fidelity[1:]))
+    assert fidelity[-1] == pytest.approx(1)
 
 
 @pytest.mark.parametrize("d, expected", [(2, 0.60), (3, 0.90), (4, 0.99), (6, 1.00)])

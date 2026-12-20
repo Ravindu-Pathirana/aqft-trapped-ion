@@ -1,7 +1,22 @@
-# Shared by every platform. The full sweep grid (task 1.5) is still to be added.
+# Shared by every platform. Grid from Table 1 of the proposal (task 1.5).
+# Change it only when both of us agree.
 seed: 2026
 shots: 1000
 inputs_per_n: 5
+n_values: [4, 6, 8, 10, 12, 14, 16, 18, 20]
+stretch_n: [24, 28]
+d_min: 2                 # d = n is the exact QFT
+tasks_bc_max_n: 12
+
+h2_noise: {eps1q: 3.0e-5, eps2q: 1.0e-3, spam: 1.0e-3}
+
+# Local noise sweep (task 3.4). It uses more inputs and shots than the protocol
+# above, because gains near the crossover are smaller than its shot noise.
+eps2q_sweep: [1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3, 1.0e-2]
+spam_sweep: [0.0, 1.0e-3, 1.0e-2]
+sweep_inputs_per_n: 20
+sweep_shots: 100000
+coherent_eps2q: [1.0e-3, 1.0e-2]   # coherent versus random errors (task 3.6)
 
 aqora:
   project: aqft-trapped-ion

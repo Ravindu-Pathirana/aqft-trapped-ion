@@ -21,7 +21,11 @@ The script creates `.venv`, installs the exact versions in `requirements.txt`, t
 
 ```bash
 pytest                               # all tests
-python src/run_local.py              # jobs in config/emulator_jobs.csv on local Aer
+python src/run_local.py taskA        # Task A on the full (n, d) grid
+python src/run_local.py eps          # two-qubit error x SPAM sweep
+python src/run_local.py coherent     # coherent over-rotation instead of random errors
+python src/analysis.py               # tables and figures from the three sweeps
+python src/run_local.py jobs         # jobs in config/emulator_jobs.csv on local Aer
 python scripts/qbraid_check.py       # list qBraid devices and prices
 python src/run_qbraid.py --dry-run   # preview the emulator jobs, sends nothing
 python src/run_qbraid.py             # submit them, asks first, free simulators only
@@ -34,6 +38,8 @@ python src/run_qbraid.py             # submit them, asks first, free simulators 
 | `src/circuits.py`, `src/tasks.py` | QFT/AQFT generator and benchmark tasks (Qiskit) |
 | `src/guppy_circuits.py`, `src/fallback_pytket.py` | The same circuits in Guppy and pytket |
 | `src/noise.py` | H2-like noise model |
+| `src/fast_task_a.py` | Fast exact sampler for Task A, checked against Aer |
+| `src/metrics.py`, `src/analysis.py` | Accuracy metrics; d* and crossover tables and figures |
 | `src/run_local.py`, `src/run_qbraid.py`, `src/run_emulator.py` | Runners: local Aer, qBraid, and Guppy through Nexus |
 | `src/results_schema.py` | Columns of the results files |
 | `config/` | Experiment settings and job lists |
