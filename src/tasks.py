@@ -13,7 +13,7 @@ so it is prepared with H then a phase P(2*pi * x / 2**(q+1)) on each qubit.
 from __future__ import annotations
 
 import numpy as np
-from qiskit import QuantumCircuit
+from qiskit import ClassicalRegister, QuantumCircuit
 from qiskit.quantum_info import Statevector
 
 from src.circuits import aqft_qiskit
@@ -24,6 +24,10 @@ __all__ = [
     "task_a_ideal_success",
     "task_a_inputs",
     "task_a_self_check",
+    "task_b",
+    "task_b_circuit",
+    "task_b_ideal_success",
+    "task_b_inputs",
 ]
 
 
@@ -105,3 +109,70 @@ def task_a_self_check(n_max: int = 10, trials: int = 20, seed: int = 2026) -> No
             assert np.isclose(task_a_ideal_success(n, None, x), 1.0), (
                 f"exact Task A does not return x for n={n}, x={x}"
             )
+
+
+# --- Task B: Draper QFT adder (task 2.4) -------------------------------------
+
+
+def _check_operand(n: int, v: int, name: str) -> int:
+    if not isinstance(v, (int, np.integer)) or not 0 <= v < 2**n:
+        raise ValueError(f"{name} must be an integer in [0, 2**{n}), got {v!r}")
+    return int(v)
+
+
+def task_b_circuit(n: int, d: int | None, a: int, b: int) -> QuantumCircuit:
+    """Draper adder without measurement: register B ends in |(a + b) mod 2**n>.
+
+    Qubits 0..n-1 hold a (register A) and n..2n-1 hold b (register B).
+    B goes into Fourier space with AQFT_d, a is added as phases, and the inverse
+    AQFT_d brings B back. In the swap-free convention, B qubit q carries the phase
+    2*pi * b / 2**(q+1), so adding a means a phase 2*pi / 2**(q-m+1) on B[q]
+    for every bit m <= q of a. Higher bits of a add whole turns and are skipped.
+    The addition rotations are never truncated (unlike Draper 2000), so only
+    the degree d of the two transforms changes between runs.
+    """
+    a = _check_operand(n, a, "a")
+    b = _check_operand(n, b, "b")
+    A, B = list(range(n)), list(range(n, 2 * n))
+    qc = QuantumCircuit(2 * n, name=f"taskB_n{n}_d{n if d is None else min(d, n)}_a{a}_b{b}")
+    for i in range(n):
+        if (a >> i) & 1:
+            qc.x(A[i])
+        if (b >> i) & 1:
+            qc.x(B[i])
+    qc.compose(aqft_qiskit(n, d), qubits=B, inplace=True)
+    for q in range(n):
+        for m in range(q + 1):
+            qc.cp(2 * np.pi / 2 ** (q - m + 1), A[m], B[q])
+    qc.compose(aqft_qiskit(n, d, inverse=True), qubits=B, inplace=True)
+    return qc
+
+
+def task_b(n: int, d: int | None, a: int, b: int) -> tuple[QuantumCircuit, str]:
+    """Task B in Qiskit: the Draper adder with register B measured.
+
+    Returns (circuit, expected bitstring). The circuit has n classical bits, bit i
+    holds B qubit i, so the bitstring is (a + b) mod 2**n in Qiskit counts order.
+    """
+    qc = task_b_circuit(n, d, a, b)
+    qc.add_register(ClassicalRegister(n, "c"))
+    qc.measure(list(range(n, 2 * n)), list(range(n)))
+    return qc, format((a + b) % 2**n, f"0{n}b")
+
+
+def task_b_ideal_success(n: int, d: int | None, a: int, b: int) -> float:
+    """Exact noiseless probability that register B reads (a + b) mod 2**n (no shots)."""
+    sv = Statevector(task_b_circuit(n, d, a, b))
+    probs = sv.probabilities_dict(qargs=list(range(n, 2 * n)))
+    return float(probs.get(format((a + b) % 2**n, f"0{n}b"), 0.0))
+
+
+def task_b_inputs(n: int, k: int = 5, seed: int = 2026) -> list[tuple[int, int]]:
+    """k distinct random (a, b) pairs for register size n, reproducible per (seed, n).
+
+    Uses its own stream ([seed, n, 2]) so Task A inputs are not affected.
+    """
+    rng = np.random.default_rng([seed, n, 2])
+    k = min(k, 4**n)
+    picks = rng.choice(4**n, size=k, replace=False)
+    return sorted((int(v) // 2**n, int(v) % 2**n) for v in picks)
