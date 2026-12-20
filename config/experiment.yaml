@@ -1,0 +1,10 @@
+# Shared by every platform. The full sweep grid (task 1.5) is still to be added.
+seed: 2026
+shots: 1000
+inputs_per_n: 5
+
+aqora:
+  project: aqft-trapped-ion
+  config_class: null   # TODO confirm in AQORA docs (QuantinuumConfig or HeliosConfig)
+  device_name: null    # TODO confirm in AQORA docs
+  noise: true          # false = matched noise-off runs
