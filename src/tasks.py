@@ -28,6 +28,10 @@ __all__ = [
     "task_b_circuit",
     "task_b_ideal_success",
     "task_b_inputs",
+    "task_c",
+    "task_c_circuit",
+    "task_c_distribution",
+    "task_c_inputs",
 ]
 
 
@@ -176,3 +180,73 @@ def task_b_inputs(n: int, k: int = 5, seed: int = 2026) -> list[tuple[int, int]]
     k = min(k, 4**n)
     picks = rng.choice(4**n, size=k, replace=False)
     return sorted((int(v) // 2**n, int(v) % 2**n) for v in picks)
+
+
+# --- Task C: phase estimation (task 2.5) --------------------------------------
+
+
+def _check_phase(phi: float) -> float:
+    if isinstance(phi, bool) or not isinstance(phi, (int, float, np.number)) or not 0 <= phi < 1:
+        raise ValueError(f"phi must be a number in [0, 1), got {phi!r}")
+    return float(phi)
+
+
+def _counting_angle(n: int, phi: float, q: int) -> float:
+    """Phase that counting qubit q picks up from U**(2**(n-1-q)), in [0, 2*pi)."""
+    return 2 * np.pi * ((phi * 2 ** (n - 1 - q)) % 1.0)
+
+
+def task_c_circuit(n: int, d: int | None, phi: float) -> QuantumCircuit:
+    """Phase estimation without measurement: estimates phi with n counting qubits.
+
+    Qubits 0..n-1 are the counting register and qubit n holds |1>, the eigenstate of
+    U = P(2*pi*phi) with eigenvalue exp(2*pi*i*phi). Every power of U is again a phase
+    gate, so each controlled power is a single cp. In the swap-free convention, qubit q
+    controls U**(2**(n-1-q)), which makes QFT|x> when phi = x / 2**n. The controlled
+    powers are never truncated, so only the degree d of the inverse AQFT changes.
+    """
+    phi = _check_phase(phi)
+    qc = QuantumCircuit(n + 1, name=f"taskC_n{n}_d{n if d is None else min(d, n)}_phi{phi:.6f}")
+    qc.x(n)
+    for q in range(n):
+        qc.h(q)
+        qc.cp(_counting_angle(n, phi, q), q, n)
+    qc.compose(aqft_qiskit(n, d, inverse=True), qubits=range(n), inplace=True)
+    return qc
+
+
+def task_c_distribution(n: int, d: int | None, phi: float) -> dict[str, float]:
+    """Exact noiseless distribution of the n-bit estimate (no shots).
+
+    With d=None this is the ideal distribution, the reference for the TVD of every
+    degree, so the approximation error of AQFT_d counts as error. The qubit holding |1>
+    is never entangled with the counting register, so it is left out here.
+    """
+    phi = _check_phase(phi)
+    qc = QuantumCircuit(n)
+    for q in range(n):
+        qc.h(q)
+        qc.p(_counting_angle(n, phi, q), q)
+    probabilities = Statevector(qc.compose(aqft_qiskit(n, d, inverse=True))).probabilities()
+    return {format(y, f"0{n}b"): float(v) for y, v in enumerate(probabilities)}
+
+
+def task_c(n: int, d: int | None, phi: float) -> tuple[QuantumCircuit, dict[str, float]]:
+    """Task C in Qiskit: phase estimation with the counting register measured.
+
+    Returns (circuit, ideal distribution). Unlike Tasks A and B there is usually no
+    single right answer, because phi is not a multiple of 1 / 2**n. Score the counts with
+    metrics.tvd against the ideal distribution. An outcome y means phi is about y / 2**n.
+    """
+    qc = task_c_circuit(n, d, phi)
+    qc.add_register(ClassicalRegister(n, "c"))
+    qc.measure(range(n), range(n))
+    return qc, task_c_distribution(n, None, phi)
+
+
+def task_c_inputs(n: int, k: int = 5, seed: int = 2026) -> list[float]:
+    """k random phases in [0, 1) for n counting qubits, reproducible per (seed, n).
+
+    Uses its own stream ([seed, n, 3]) so the inputs of Tasks A and B are not affected.
+    """
+    return sorted(np.random.default_rng([seed, n, 3]).random(k).tolist())
