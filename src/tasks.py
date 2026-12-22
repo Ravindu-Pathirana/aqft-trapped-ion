@@ -28,6 +28,10 @@ __all__ = [
     "task_b_circuit",
     "task_b_ideal_success",
     "task_b_inputs",
+    "TASK_C_PHIS",
+    "task_c",
+    "task_c_circuit",
+    "task_c_distribution",
 ]
 
 
@@ -176,3 +180,56 @@ def task_b_inputs(n: int, k: int = 5, seed: int = 2026) -> list[tuple[int, int]]
     k = min(k, 4**n)
     picks = rng.choice(4**n, size=k, replace=False)
     return sorted((int(v) // 2**n, int(v) % 2**n) for v in picks)
+
+# --- Task C: small phase estimation (task 2.5) --------------------------------
+
+# Non-dyadic phases, so the ideal outcome spreads over a few bitstrings and the
+# TVD to it is meaningful, as in the PFA-TQFT study: 1/pi, Euler's gamma, 1/sqrt(2).
+TASK_C_PHIS = (0.3183, 0.5772, 0.7071)
+
+
+def _check_phase(phi: float) -> float:
+    if not 0 <= phi < 1:
+        raise ValueError(f"phi must be in [0, 1), got {phi!r}")
+    return float(phi)
+
+
+def task_c_circuit(t: int, d: int | None, phi: float) -> QuantumCircuit:
+    """Phase estimation of U = P(2*pi*phi) with t counting qubits, no measurement.
+
+    Qubits 0..t-1 count and qubit t holds the eigenstate |1> of U. Counting qubit
+    j gets controlled-U^(2**(t-1-j)), which gives it the phase
+    2*pi * (phi * 2**t) / 2**(j+1): the swap-free Fourier state of phi * 2**t.
+    The inverse AQFT_d then reads it out, so the most likely outcome is
+    round(phi * 2**t) mod 2**t.
+    """
+    phi = _check_phase(phi)
+    qc = QuantumCircuit(t + 1, name=f"taskC_t{t}_d{t if d is None else min(d, t)}_phi{phi}")
+    qc.x(t)
+    for j in range(t):
+        qc.h(j)
+        qc.cp(2 * np.pi * phi * 2 ** (t - 1 - j), j, t)
+    qc.compose(aqft_qiskit(t, d, inverse=True), qubits=range(t), inplace=True)
+    return qc
+
+
+def task_c(t: int, d: int | None, phi: float) -> QuantumCircuit:
+    """Task C in Qiskit: phase estimation with the counting register measured.
+
+    Counts keys are t-bit strings in Qiskit order (counting qubit 0 rightmost).
+    Score the result with metrics.tvd against task_c_distribution(t, None, phi).
+    """
+    qc = task_c_circuit(t, d, phi)
+    qc.add_register(ClassicalRegister(t, "c"))
+    qc.measure(list(range(t)), list(range(t)))
+    return qc
+
+
+def task_c_distribution(t: int, d: int | None, phi: float) -> dict[str, float]:
+    """Exact noiseless outcome distribution of the counting register (no shots).
+
+    d=None (or d >= t) gives the ideal distribution that Task C is scored against.
+    """
+    sv = Statevector(task_c_circuit(t, d, phi))
+    probs = sv.probabilities_dict(qargs=list(range(t)))
+    return {k: float(v) for k, v in probs.items() if v > 1e-12}
