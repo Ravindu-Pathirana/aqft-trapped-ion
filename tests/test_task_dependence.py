@@ -61,3 +61,10 @@ def test_task_a_runs_match_the_protocol():
     assert len({r["run_id"] for r in runs}) == len(runs)
     assert {r["eps2q"] for r in runs} == {1e-2}
     assert {r["spam"] for r in runs} == {cfg["h2_noise"]["spam"]}
+
+
+
+def test_task_a_protocol_file_keeps_one_noise_level():
+    # analysis.py pivots every H2-like row of local_taskA.csv, so a second eps2q breaks it
+    a = pd.read_csv(td.ROOT / "results/local_taskA.csv").query("noise_tag == 'h2like'")
+    assert a["eps2q"].nunique() == 1

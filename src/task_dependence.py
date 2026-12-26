@@ -14,8 +14,9 @@ from the objective.
 
 Reads local_taskA.csv, local_taskB.csv and local_taskC.csv in results/, using the
 H2-like rows at eps2q = 1e-3 and 1e-2. Task A had only 1e-3, so its 1e-2 rows are run
-first with the exact fast sampler and appended to local_taskA.csv (restart-safe, about
-a second). Writes results/task_dependence.csv and figures/fig_task_dependence.png.
+first with the exact fast sampler into results/local_taskA_eps1e-2.csv (restart-safe,
+about a second). local_taskA.csv is left as it is, since analysis.py reads all of it.
+Writes results/task_dependence.csv and figures/fig_task_dependence.png.
 
 d* is the degree with the best mean score over inputs. Its 95% interval comes from a
 percentile bootstrap that resamples both the inputs and the shots of every run.
@@ -159,10 +160,10 @@ def main() -> None:
     c = pd.read_csv(results / "local_taskC.csv").query("noise_tag == 'h2like'")
     n_values = sorted(set(b["n"]) | set(c["n"]))
 
-    path_a = results / "local_taskA.csv"
-    for eps in EPS:  # adds only the runs that are missing
-        rl.run_sweep(task_a_runs(cfg, n_values, eps), path_a, workers=1)
-    a = pd.read_csv(path_a).query("noise_tag == 'h2like' and n in @n_values")
+    extra = results / "local_taskA_eps1e-2.csv"  # a file of its own: see the docstring
+    rl.run_sweep(task_a_runs(cfg, n_values, 1e-2), extra, workers=1)
+    a = pd.concat([pd.read_csv(results / "local_taskA.csv"), pd.read_csv(extra)])
+    a = a.query("noise_tag == 'h2like' and n in @n_values")
 
     frames = {k: df[df["eps2q"].isin(EPS)] for k, df in {"A": a, "B": b, "C": c}.items()}
     table = dependence_table(frames)
