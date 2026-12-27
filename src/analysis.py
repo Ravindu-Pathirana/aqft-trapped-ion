@@ -32,6 +32,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # so "python src/analysis.py" finds the src package
 
+from src.dstar_rules import d_basili, d_pfa  # noqa: E402
+
 N_BOOT, SEED = 1000, 2026
 H2_EPS, PFA_EPS = 1e-3, 4e-3  # H2 two-qubit error; threshold reported by PFA-TQFT
 
@@ -158,9 +160,9 @@ def plot_curves(curves: pd.DataFrame, table: pd.DataFrame, path: Path) -> None:
 def plot_dstar(table: pd.DataFrame, path: Path) -> None:
     fig, ax = plt.subplots(figsize=(7, 4.6), layout="constrained")
     n = table["n"].to_numpy()
-    pfa = np.minimum(np.floor(np.log2(2 * np.pi / H2_EPS)), n)
+    pfa = np.array([d_pfa(v, H2_EPS) for v in n])
     ax.plot(n, pfa, color=ORANGE, linewidth=2)
-    ax.plot(n, np.floor(np.log2(n)), color=AQUA, linewidth=2)
+    ax.plot(n, [d_basili(v) for v in n], color=AQUA, linewidth=2)
     bars = [table["d_star"] - table["d_lo"], table["d_hi"] - table["d_star"]]
     ax.errorbar(n, table["d_star"], yerr=np.clip(bars, 0, None), color=BLUE, linewidth=2,
                 marker="o", markersize=8, elinewidth=1.5, capsize=3)  # fmt: skip

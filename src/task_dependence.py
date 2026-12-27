@@ -41,6 +41,7 @@ sys.path.insert(0, str(ROOT))  # so "python src/task_dependence.py" finds the sr
 
 import src.run_local as rl  # noqa: E402
 from src.analysis import INK, MUTED, N_BOOT, SEED, interval, style  # noqa: E402
+from src.dstar_rules import d_basili, d_pfa  # noqa: E402
 from src.metrics import tvd  # noqa: E402
 from src.results_schema import make_run_id  # noqa: E402
 from src.tasks import task_a_inputs, task_c_distribution  # noqa: E402
@@ -133,9 +134,9 @@ def plot(table: pd.DataFrame, path: Path) -> None:
         sub = table[np.isclose(table["eps2q"], eps)]
         n_all = np.sort(sub["n"].unique())
         ax.plot(n_all, n_all, color="#cccccc", linewidth=1, label="d = n (exact QFT)")
-        ax.plot(n_all, np.maximum(2, np.floor(np.log2(n_all))), ":", color=MUTED,
+        ax.plot(n_all, [d_basili(n) for n in n_all], ":", color=MUTED,
                 label="Basili: log2 n")  # fmt: skip
-        pfa = np.minimum(n_all, np.floor(np.log2(2 * np.pi / eps)))
+        pfa = [d_pfa(n, eps) for n in n_all]
         ax.plot(n_all, pfa, "--", color=MUTED, label="PFA: log2(2pi/eps)")
         for k, (task, (_, label)) in enumerate(TASKS.items()):
             t = sub[sub["task"] == task]

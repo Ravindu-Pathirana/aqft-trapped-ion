@@ -4,6 +4,9 @@
     python src/dstar_model.py predict   d* predictions for Tasks B and C (task 4.2)
     python src/dstar_model.py compare   compare those predictions with task_dependence.csv
 
+Output goes to results/ and figures/, replacing earlier versions. Use --out-dir to write
+everything somewhere else. The rules are in src/dstar_rules.py.
+
 Model. Raising d by one adds n - d noisy two-qubit gates and removes truncation error
 on the same n - d qubits, so n cancels. Truncation loss is quadratic in the omitted angle
 2 pi / 2**k, so it falls as 4**-d; noise loss is eps2q per gate (ALPHA = 1: any two-qubit
@@ -20,6 +23,7 @@ See notes/dstar_model_preregistration.md.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -33,6 +37,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # so "python src/dstar_model.py" finds the src package
 
+from src.dstar_rules import ALPHA, d_basili, d_model, d_model_B, d_pfa  # noqa: E402
 from src.tasks import (  # noqa: E402
     task_b_circuit,
     task_b_inputs,
@@ -41,31 +46,13 @@ from src.tasks import (  # noqa: E402
     task_c_inputs,
 )
 
-ALPHA = 1.0  # every two-qubit error spoils the shot; the fit on Task A gives 0.99-1.02
 EPS_BC = (1e-3, 1e-2)  # noise levels of the Task B and C sweeps
 N_B, N_C = (4, 6, 8, 10), (4, 6, 8, 10, 12)
 N_BOOT, SEED = 500, 1
+RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
 
 
 # --- the model ------------------------------------------------------------------------
-
-
-def d_model(n: int, eps: float, shift: float = 4.0) -> int:
-    """Closed form d* = ceil(1/2 log2(pi^2 / (shift * ALPHA * eps))), between 2 and n.
-
-    shift = 4 for Task A and C; shift = 16 for Task B (two transforms: twice the noise
-    cost, half the truncation cost).
-    """
-    x = 0.5 * np.log2(np.pi**2 / (shift * ALPHA * eps))
-    return int(min(max(np.ceil(x), 2), n))
-
-
-def d_basili(n: int, eps: float) -> int:
-    return int(min(max(np.floor(np.log2(n)), 2), n))
-
-
-def d_pfa(n: int, eps: float) -> int:
-    return int(min(max(np.floor(np.log2(2 * np.pi / eps)), 2), n))
 
 
 RULES = {"model": d_model, "basili": d_basili, "pfa": d_pfa}
@@ -97,7 +84,7 @@ def task_b_success(n: int, d: int, a: int, b: int) -> float:
 # --- test 1: Task A noise sweep (task 4.1) -----------------------------------------------
 
 
-def taska() -> pd.DataFrame:
+def taska(results: Path = RESULTS, figures: Path = FIGURES) -> pd.DataFrame:
     s = pd.read_csv(ROOT / "results/local_sweep_eps.csv",
                     usecols=["n", "d", "input", "eps2q", "spam", "success"])  # fmt: skip
     rng, rows = np.random.default_rng(SEED), []
@@ -114,9 +101,9 @@ def taska() -> pd.DataFrame:
         row.update({name: rule(n, eps) for name, rule in RULES.items()})
         rows.append(row)
     r = pd.DataFrame(rows)
-    r.to_csv(ROOT / "results/dstar_model_taskA.csv", index=False)
+    r.to_csv(results / "dstar_model_taskA.csv", index=False)
     print(summary(r).to_string(index=False))
-    plot_taska(r[(r.spam == 0) & (r.n >= 10)], ROOT / "figures/fig_dstar_rule.png")
+    plot_taska(r[(r.spam == 0) & (r.n >= 10)], figures / "fig_dstar_rule.png")
     return r
 
 
@@ -162,17 +149,17 @@ def plot_taska(q: pd.DataFrame, path: Path) -> None:
 # --- test 2: Tasks B and C (task 4.2) ----------------------------------------------------
 
 
-def predict(k: int = 5) -> pd.DataFrame:
+def predictions(n_b=N_B, n_c=N_C, k: int = 5) -> pd.DataFrame:
     """Predicted d* for Tasks B and C, from circuits alone. Reads no measured results."""
     rows = []
-    for n in N_B:
+    for n in n_b:
         pairs = task_b_inputs(n, k)
         for d in range(2, n + 1):
             g = task_b_circuit(n, d, 0, 0).count_ops().get("cp", 0)
             s0 = np.mean([task_b_success(n, d, a, b) for a, b in pairs])
             rows += [{"task": "B", "n": n, "eps2q": e, "d": d,
                       "score": s0 * (1 - ALPHA * e) ** g} for e in EPS_BC]  # fmt: skip
-    for n in N_C:
+    for n in n_c:
         phis = task_c_inputs(n, k)
         ideal = [task_c_distribution(n, None, p) for p in phis]
         for d in range(2, n + 1):
@@ -186,27 +173,32 @@ def predict(k: int = 5) -> pd.DataFrame:
     p = pd.DataFrame(rows)
     best = p.loc[p.groupby(["task", "n", "eps2q"]).score.idxmax(), ["task", "n", "eps2q", "d"]]
     best = best.rename(columns={"d": "d_model"}).reset_index(drop=True)
-    best["d_closed"] = [d_model(n, e, 16 if t == "B" else 4)
+    best["d_closed"] = [(d_model_B if t == "B" else d_model)(n, e)
                         for t, n, e in zip(best.task, best.n, best.eps2q)]  # fmt: skip
-    best.to_csv(ROOT / "results/dstar_model_predictions_BC.csv", index=False)
+    return best
+
+
+def predict(results: Path = RESULTS, figures: Path = FIGURES) -> pd.DataFrame:
+    best = predictions()
+    best.to_csv(results / "dstar_model_predictions_BC.csv", index=False)
     print(best.to_string(index=False))
     return best
 
 
-def compare() -> pd.DataFrame:
+def compare(results: Path = RESULTS, figures: Path = FIGURES) -> pd.DataFrame:
     pred = pd.read_csv(ROOT / "results/dstar_model_predictions_BC.csv")
     meas = pd.read_csv(ROOT / "results/task_dependence.csv").query("task in ['B', 'C']")
     r = meas.merge(pred, on=["task", "n", "eps2q"], how="inner")
     r["model"], r["closed"] = r.d_model, r.d_closed
     r["basili"] = [d_basili(n, e) for n, e in zip(r.n, r.eps2q)]
     r["pfa"] = [d_pfa(n, e) for n, e in zip(r.n, r.eps2q)]
-    r.to_csv(ROOT / "results/dstar_model_test_BC.csv", index=False)
+    r.to_csv(results / "dstar_model_test_BC.csv", index=False)
     s = summary(r, ["task"])
     closed = r[r.task == "B"]
     print(s.to_string(index=False))
     print("Task B closed form inside CI:",
           round(((closed.closed >= closed.d_lo) & (closed.closed <= closed.d_hi)).mean(), 2))
-    plot_bc(r, ROOT / "figures/fig_dstar_model_BC.png")
+    plot_bc(r, figures / "fig_dstar_model_BC.png")
     return r
 
 
@@ -235,8 +227,16 @@ def plot_bc(r: pd.DataFrame, path: Path) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    cmd = (argv if argv is not None else sys.argv[1:]) or ["taskA"]
-    {"taskA": taska, "predict": predict, "compare": compare}[cmd[0]]()
+    commands = {"taskA": taska, "predict": predict, "compare": compare}
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("what", choices=commands, nargs="?", default="taskA")
+    ap.add_argument("--out-dir", type=Path, help="write here instead of results/ and figures/")
+    args = ap.parse_args(argv)
+    if args.out_dir:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        commands[args.what](args.out_dir, args.out_dir)
+    else:
+        commands[args.what]()
 
 
 if __name__ == "__main__":
