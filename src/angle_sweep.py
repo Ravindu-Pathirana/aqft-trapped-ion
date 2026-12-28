@@ -170,7 +170,7 @@ def analyse(data: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 def jump_row(b: float, d: int, n, first: np.ndarray, line: np.ndarray) -> dict:
     """Element 0 is the estimate, the rest are bootstrap draws. 0 and inf mean off the grid."""
     # 'nearest' avoids averaging with the 0 and infinity used for off-grid values
-    lo, hi = np.quantile(np.nan_to_num(first[1:], nan=np.inf), [0.025, 0.975], method="nearest")
+    lo, hi = np.quantile(np.nan_to_num(first[1:], nan=np.inf, posinf=np.inf), [0.025, 0.975], method="nearest")
     line_lo, line_hi = np.nanquantile(line, [0.025, 0.975]) if np.isfinite(line[0]) else (np.nan,) * 2
     return {
         "b": b, "d": d, "n": n, "eps_jump": eps_jump(d, b), "measured": first[0], "lo": lo, "hi": hi,
