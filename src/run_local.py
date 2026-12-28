@@ -42,7 +42,7 @@ from src.metrics import (  # noqa: E402
     success_probability,
     tvd,
 )
-from src.noise import h2_like_noise  # noqa: E402
+from src.noise import add_angle_noise, h2_like_noise  # noqa: E402
 from src.results_schema import (  # noqa: E402
     QBRAID_COLUMNS,
     RESULT_COLUMNS,
@@ -94,9 +94,16 @@ def result_row(job: dict, platform: str, device: str, counts: dict, **extra) -> 
     }  # fmt: skip
 
 
-def run_aer(job: dict, seed: int, noise: NoiseModel | None = None) -> tuple[dict, float]:
-    """Run one job and return (counts, seconds). The circuit is not transpiled."""
+def run_aer(
+    job: dict, seed: int, noise: NoiseModel | None = None, angle: tuple[float, float] | None = None
+) -> tuple[dict, float]:
+    """Run one job and return (counts, seconds). The circuit is not transpiled.
+
+    angle = (eps2q, b) adds the angle-dependent two-qubit noise of add_angle_noise.
+    """
     qc, _ = task_a(job["n"], job["d"], job["x"])
+    if angle:
+        qc = add_angle_noise(qc, *angle)
     sim = AerSimulator(noise_model=noise) if noise else AerSimulator()
     start = time.perf_counter()
     counts = sim.run(qc, shots=job["shots"], seed_simulator=seed).result().get_counts()
@@ -144,11 +151,15 @@ def simulate(run: dict, commit: str) -> dict:
     n, d, x = run["n"], run["d"], run["input"]
     target = format(x, f"0{n}b")
     seed = int(run["run_id"], 16)  # unique per run; the config seed is hashed into it
-    noise = {k: run[k] for k in ("eps1q", "eps2q", "spam", "over_rotation") if k in run}
+    noise = {k: run[k] for k in ("eps1q", "eps2q", "spam", "over_rotation", "b") if k in run}
     start = time.perf_counter()
     if run["platform"] == "local_aer":
+        angle = None
+        if "b" in noise:
+            angle = (noise.pop("eps2q"), noise.pop("b"))
+            noise["eps2q"] = 0.0
         model = h2_like_noise(**noise) if any(noise.values()) else None
-        counts, _ = run_aer({**run, "x": x}, seed % 2**31, model)
+        counts, _ = run_aer({**run, "x": x}, seed % 2**31, model, angle)
     else:
         samples = sample_task_a(n, d, x, run["shots"], np.random.default_rng(seed), **noise)
         counts = counts_from_samples(samples, n)
@@ -159,7 +170,7 @@ def simulate(run: dict, commit: str) -> dict:
     lo, hi = bootstrap_ci(split, partial(success_probability, target=target), seed=run["seed"])
     ideal, out = {target: 1.0}, probs(counts)
     return {
-        **{k: v for k, v in run.items() if k not in ("eps1q", "over_rotation")},
+        **{k: v for k, v in run.items() if k not in ("eps1q", "over_rotation", "b")},
         "success": hits / run["shots"],
         "F_norm": normalised_fidelity(ideal, out, n), "tvd": tvd(ideal, out),
         "ci_lo": lo, "ci_hi": hi, "n_cp_logical": rotation_count(n, d),

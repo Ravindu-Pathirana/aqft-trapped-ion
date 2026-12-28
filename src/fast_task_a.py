@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from src.dstar_rules import gate_eps
 from src.noise import depolarizing_lambda, over_rotation_angle
 from src.tasks import _phase_turns
 
@@ -44,10 +45,19 @@ def sample_task_a(
     eps2q: float = 0.0,
     spam: float = 0.0,
     over_rotation: int = 0,
+    b: float = 1.0,
 ) -> np.ndarray:
-    """Measured integer of each shot. Error rates are as in h2_like_noise."""
+    """Measured integer of each shot. Error rates are as in h2_like_noise.
+
+    b < 1 makes the two-qubit error depend on the angle, as in noise.add_angle_noise.
+    """
     lam1 = depolarizing_lambda(eps1q, 2)
-    lam2 = 0.0 if over_rotation else depolarizing_lambda(eps2q, 4)
+    if over_rotation and b != 1:
+        raise ValueError("over-rotation has no angle-dependent version")
+    lam2 = {
+        k: 0.0 if over_rotation else depolarizing_lambda(gate_eps(2 * np.pi / 2**k, eps2q, b), 4)
+        for k in range(2, n + 1)
+    }
     extra = over_rotation * over_rotation_angle(eps2q)
 
     def errors(lam: float, n_paulis: int) -> tuple[np.ndarray, np.ndarray]:
@@ -64,7 +74,7 @@ def sample_task_a(
             phase -= 2 * np.pi / 2**k * control
             if extra:
                 phase += np.where(control, -extra, extra)
-            where, pair = errors(lam2, 16)
+            where, pair = errors(lam2[k], 16)
             on_control = pair // 4
             control[where] ^= (on_control == 1) | (on_control == 2)
             _apply_pauli(phase, where, pair % 4)

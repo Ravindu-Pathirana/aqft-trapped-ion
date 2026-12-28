@@ -3,6 +3,7 @@
     python src/dstar_model.py taskA     check on the Task A noise sweep (task 4.1)
     python src/dstar_model.py predict   d* predictions for Tasks B and C (task 4.2)
     python src/dstar_model.py compare   compare those predictions with task_dependence.csv
+    python src/dstar_model.py jumps     table of the angle-dependent model's jumps (task 4.3)
 
 Output goes to results/ and figures/, replacing earlier versions. Use --out-dir to write
 everything somewhere else. The rules are in src/dstar_rules.py.
@@ -37,7 +38,16 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # so "python src/dstar_model.py" finds the src package
 
-from src.dstar_rules import ALPHA, d_basili, d_model, d_model_B, d_pfa  # noqa: E402
+from src.dstar_rules import (  # noqa: E402, F401
+    ALPHA,
+    d_basili,
+    d_model,
+    d_model_angle,
+    d_model_B,
+    d_pfa,
+    eps_jump,
+    gate_eps,
+)
 from src.tasks import (  # noqa: E402
     task_b_circuit,
     task_b_inputs,
@@ -61,6 +71,12 @@ RULES = {"model": d_model, "basili": d_basili, "pfa": d_pfa}
 def gates(n, d):
     """Two-qubit gates in AQFT_d: (d - 1)(2n - d) / 2."""
     return (d - 1) * (2 * n - d) / 2
+
+
+def no_error_probability(qc, eps: float, b: float) -> float:
+    """Chance that no cp gate of the circuit fails, with the angle-dependent gate error."""
+    angles = [float(i.operation.params[0]) for i in qc.data if i.operation.name == "cp"]
+    return float(np.prod([1 - ALPHA * gate_eps(phi, eps, b) for phi in angles]))
 
 
 def missing_phase(x: int, j: int, d: int) -> float:
@@ -226,8 +242,22 @@ def plot_bc(r: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
+# --- angle-dependent gate error (task 4.3) ------------------------------------------------
+
+
+def jumps(results: Path = RESULTS, figures: Path = FIGURES) -> pd.DataFrame:
+    """Error at which d* switches from d + 1 to d, for several offsets b."""
+    table = pd.DataFrame([
+        {"b": b, "d": d, "eps_jump_A_C": eps_jump(d, b), "eps_jump_B": eps_jump(d, b, c=16)}
+        for b in (1, 0.241, 0.05, 0) for d in range(4, 9)
+    ])  # fmt: skip
+    table.to_csv(results / "eps_jump_table.csv", index=False, float_format="%.6g")
+    print(table.to_string(index=False, float_format=lambda v: f"{v:.4g}"))
+    return table
+
+
 def main(argv: list[str] | None = None) -> None:
-    commands = {"taskA": taska, "predict": predict, "compare": compare}
+    commands = {"taskA": taska, "predict": predict, "compare": compare, "jumps": jumps}
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", choices=commands, nargs="?", default="taskA")
     ap.add_argument("--out-dir", type=Path, help="write here instead of results/ and figures/")

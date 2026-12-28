@@ -7,6 +7,7 @@ coherent, memory and crosstalk errors, so local rows never stand in for its resu
 from __future__ import annotations
 
 import numpy as np
+from qiskit import QuantumCircuit
 from qiskit.circuit.library import RZZGate
 from qiskit_aer.noise import (
     NoiseModel,
@@ -14,6 +15,8 @@ from qiskit_aer.noise import (
     coherent_unitary_error,
     depolarizing_error,
 )
+
+from src.dstar_rules import gate_eps
 
 
 def depolarizing_lambda(infidelity: float, dim: int) -> float:
@@ -51,3 +54,19 @@ def h2_like_noise(
     if spam > 0:
         nm.add_all_qubit_readout_error(ReadoutError([[1 - spam, spam], [spam, 1 - spam]]))
     return nm
+
+
+def add_angle_noise(qc: QuantumCircuit, eps: float, b: float) -> QuantumCircuit:
+    """Copy of qc with a two-qubit depolarizing channel after every cp, sized by its angle.
+
+    The average infidelity of each channel is gate_eps(angle, eps, b). The channels are part
+    of the circuit, so run it with h2_like_noise(eps2q=0) for the one-qubit and SPAM errors.
+    """
+    out = qc.copy_empty_like()
+    for item in qc.data:
+        out.append(item)
+        if item.operation.name == "cp":
+            infidelity = gate_eps(float(item.operation.params[0]), eps, b)
+            channel = depolarizing_error(depolarizing_lambda(infidelity, 4), 2)
+            out.append(channel.to_instruction(), item.qubits)
+    return out
