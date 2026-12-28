@@ -1,0 +1,57 @@
+quantity,b,d,n,formula,model_curves,note
+eps_jump,1.0,5,12,0.0024095713869847065,0.0019454422349514983,for these 20 inputs
+eps_jump,1.0,5,16,0.0024095713869847065,0.002605589470621091,for these 20 inputs
+eps_jump,1.0,5,20,0.0024095713869847065,0.002468299167683625,for these 20 inputs
+eps_jump,1.0,5,all,0.0024095713869847065,0.002321528622128585,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,1.0,6,12,0.0006023928467461766,0.00048332988216645214,for these 20 inputs
+eps_jump,1.0,6,16,0.0006023928467461766,0.0006310634097776425,for these 20 inputs
+eps_jump,1.0,6,20,0.0006023928467461766,0.0006157039596239973,for these 20 inputs
+eps_jump,1.0,6,all,0.0006023928467461766,0.0005726591411432238,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,1.0,7,12,0.00015059821168654416,0.00011209859062751213,for these 20 inputs
+eps_jump,1.0,7,16,0.00015059821168654416,0.00015489988098670726,for these 20 inputs
+eps_jump,1.0,7,20,0.00015059821168654416,0.00015307329759657213,for these 20 inputs
+eps_jump,1.0,7,all,0.00015059821168654416,0.0001385214061685413,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.241,5,12,0.009102382762780145,0.007351530784536512,for these 20 inputs
+eps_jump,0.241,5,16,0.009102382762780145,0.009850025876214983,for these 20 inputs
+eps_jump,0.241,5,20,0.009102382762780145,0.009328319000540828,for these 20 inputs
+eps_jump,0.241,5,all,0.009102382762780145,0.00877417274045272,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.241,6,12,0.0023823235612528766,0.0019116493988539846,for these 20 inputs
+eps_jump,0.241,6,16,0.0023823235612528766,0.002496107077503489,for these 20 inputs
+eps_jump,0.241,6,20,0.0023823235612528766,0.002435242328556977,for these 20 inputs
+eps_jump,0.241,6,all,0.0023823235612528766,0.0022650156828653446,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.241,7,12,0.0006098829719960025,0.00045398217132055455,for these 20 inputs
+eps_jump,0.241,7,16,0.0006098829719960025,0.0006273220604255341,for these 20 inputs
+eps_jump,0.241,7,20,0.0006098829719960025,0.000619921020008212,for these 20 inputs
+eps_jump,0.241,7,all,0.0006098829719960025,0.0005609901554852092,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.05,5,12,0.03023775858176887,0.02444707828764501,for these 20 inputs
+eps_jump,0.05,5,16,0.03023775858176887,0.032797879021513154,for these 20 inputs
+eps_jump,0.05,5,20,0.03023775858176887,0.031033100808658214,for these 20 inputs
+eps_jump,0.05,5,all,0.03023775858176887,0.02919438280772653,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.05,6,12,0.009289913781145855,0.007457423432503482,for these 20 inputs
+eps_jump,0.05,6,16,0.009289913781145855,0.009739701201765446,for these 20 inputs
+eps_jump,0.05,6,20,0.009289913781145855,0.009500521577730058,for these 20 inputs
+eps_jump,0.05,6,all,0.009289913781145855,0.008836778348231378,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.05,7,12,0.002622662734133014,0.0019524852158680586,for these 20 inputs
+eps_jump,0.05,7,16,0.002622662734133014,0.0026980031685426694,for these 20 inputs
+eps_jump,0.05,7,20,0.002622662734133014,0.0026661039669925216,for these 20 inputs
+eps_jump,0.05,7,all,0.002622662734133014,0.0024126950333121615,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.0,5,12,0.07710628438351061,,for these 20 inputs
+eps_jump,0.0,5,16,0.07710628438351061,,for these 20 inputs
+eps_jump,0.0,5,20,0.07710628438351061,,for these 20 inputs
+eps_jump,0.0,5,all,0.07710628438351061,,not measurable: the grid stops at eps = 0.05
+eps_jump,0.0,6,12,0.038553142191755305,0.03099952834574967,for these 20 inputs
+eps_jump,0.0,6,16,0.038553142191755305,0.040530971907193965,for these 20 inputs
+eps_jump,0.0,6,20,0.038553142191755305,0.039506594942282994,for these 20 inputs
+eps_jump,0.0,6,all,0.038553142191755305,0.03675111907380419,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+eps_jump,0.0,7,12,0.019276571095877652,0.014365423662335296,for these 20 inputs
+eps_jump,0.0,7,16,0.019276571095877652,0.019852020750254773,for these 20 inputs
+eps_jump,0.0,7,20,0.019276571095877652,0.019613180542707533,for these 20 inputs
+eps_jump,0.0,7,all,0.019276571095877652,0.017751036966222513,"the gain constant is about 88% of the formula, so the measured jump may sit about 12% lower in eps"
+"s, slope in log2(1/eps)",1.0,,,0.5,0.5010189744846489,formula: approximate
+"c, slope in log2(n)",1.0,,,0.0,0.2327853961794141,
+"s, slope in log2(1/eps)",0.241,,,0.5,0.5088424304437402,formula: approximate
+"c, slope in log2(n)",0.241,,,0.0,0.254202152032235,
+"s, slope in log2(1/eps)",0.05,,,,0.5376912727663866,formula: approximate
+"c, slope in log2(n)",0.05,,,0.0,0.29134437689971937,
+"s, slope in log2(1/eps)",0.0,,,1.0,0.9430187989611702,formula: approximate
+"c, slope in log2(n)",0.0,,,0.0,0.6229123381876123,
