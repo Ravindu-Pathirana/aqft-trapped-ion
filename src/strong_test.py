@@ -1,4 +1,8 @@
-"""Strong test of the d* model on Tasks B and C: 20 inputs x 10,000 shots (task 4.5).
+"""Strong test of the uniform-error d* model on Tasks B and C. Not run.
+
+Superseded on 29 December 2026, before any run, when the main model became angle dependent:
+src/angle_test_bc.py is the test that replaces it. Kept so that its committed predictions can
+still be tested. Its files have "uniform" in their names.
 
     python src/predict_bc.py --strong    first: write the predictions, then commit them
     python src/strong_test.py time       time runs outside the test grid
@@ -62,7 +66,7 @@ def time_runs(cfg: dict) -> None:
 
 
 def compare() -> pd.DataFrame:
-    frames = {t: pd.read_csv(RESULTS / f"strong_task{t}.csv") for t in SIZES}
+    frames = {t: pd.read_csv(RESULTS / f"strong_uniform_task{t}.csv") for t in SIZES}
     for task, df in frames.items():
         cfg = yaml.safe_load((ROOT / "config/experiment.yaml").read_text())
         if set(df["run_id"]) != {r["run_id"] for r in grid(cfg, task)}:
@@ -73,9 +77,9 @@ def compare() -> pd.DataFrame:
     r["model"] = r["d_model"]
     r["basili"] = [d_basili(n) for n in r["n"]]
     r["pfa"] = [d_pfa(n, e) for n, e in zip(r["n"], r["eps2q"])]
-    r.to_csv(RESULTS / "strong_test_cells.csv", index=False)
+    r.to_csv(RESULTS / "strong_uniform_cells.csv", index=False)
     table = summary(r, ["task"])
-    table.to_csv(RESULTS / "strong_test_summary.csv", index=False)
+    table.to_csv(RESULTS / "strong_uniform_summary.csv", index=False)
     print(r.to_string(index=False), table.to_string(index=False), sep="\n\n")
     for task, g in table.groupby("task"):
         t = g.set_index("rule")
@@ -86,7 +90,7 @@ def compare() -> pd.DataFrame:
     b = r[r["task"] == "B"]
     share = ((b["d_closed"] >= b["d_lo"]) & (b["d_closed"] <= b["d_hi"])).mean()
     report("3. Task B: closed form inside the CI in at least 80% of cells", share >= 0.8)
-    plot_bc(r, FIGURES / "fig_dstar_model_BC.png")
+    plot_bc(r, FIGURES / "fig_dstar_uniform_BC.png")
     return r
 
 
@@ -108,7 +112,7 @@ def main(argv: list[str] | None = None) -> None:
         compare()
     else:
         task = args.what[-1]
-        bc.run_sweep(grid(cfg, task), RESULTS / f"strong_task{task}.csv")
+        bc.run_sweep(grid(cfg, task), RESULTS / f"strong_uniform_task{task}.csv")
 
 
 if __name__ == "__main__":

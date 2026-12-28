@@ -27,3 +27,7 @@ The criteria are those of the first test, for each task separately:
 3. Task B only: the closed form (`d_closed`) lies inside the interval in at least 80% of cells.
 
 The exact-match rate and mean |error| are reported for all three rules.
+
+## Addendum, 29 December 2026: superseded before running
+
+Neither test above was run. The main model changed to an angle-dependent two-qubit error, so `src/angle_sweep.py` replaces the threshold sweep (its b = 1 case covers the same jumps) and `src/angle_test_bc.py` replaces the strong B/C test. The text above is unchanged.
