@@ -27,7 +27,7 @@ where $\varepsilon$ is the error of the fully entangling gate and $b$ is the par
   d^* = \min\left\{ d \ge 2 : \frac{\pi^2}{c\,4^{d}} \le \varepsilon_{d+1} \right\}, \qquad d^*\le n,
   \label{eq:dstar}
 \end{equation}
-with $c=4$ for Task A, and also for Task C, where we take the same balance over. In the adder (Task B) the forward and inverse transforms both add gates, which doubles the noise cost, while their truncation errors partly cancel, which halves the gain; hence $c=16$. For $b=1$ the rule has the closed form
+with $c=4$ for Task A, and also for Task C, where we take the same balance over. In the adder (Task B) the forward and inverse transforms both add gates, which doubles the noise cost. Their truncation errors partly cancel: the average loss per qubit is $\pi^2/(6\cdot4^d)$, half that of Task A, which halves the gain. Hence $c=16$. For $b=1$ the rule has the closed form
 \begin{equation}
   d^* = \left\lceil \tfrac12 \log_2 \frac{\pi^2}{4\varepsilon} \right\rceil .
   \label{eq:uniform}
@@ -89,12 +89,12 @@ The case $b=0$ did not confirm the prediction: the interval excludes a slope of 
 
 \subsection{Relation to earlier work}
 
-Several parts of this model were known. \citet{Barenco1996} showed that decoherence gives the AQFT an optimal degree below $n$. \citet{Nam2013} derived the noiseless loss of a banded QFT; their large-$n$ exponent, $\pi^2/(12\ln2)\cdot4^{-b'}$ with bandwidth $b'=d-1$, is the loss behind Eq.~\eqref{eq:gain}. They also remarked that under noise a larger bandwidth may not help. \citet{Agrawal2025} found that the best banding order of a noisy QFT adder saturates with register size, although they band the addition step, which we keep exact. \citet{White2023} derived the average noiseless loss of a Draper adder with its transforms and additions truncated, and showed that natural cancellation makes it robust. \citet{Escofet2026a,Escofet2026b} drop a rotation when omitting it costs less fidelity than the routing it needs. If the cost of one native gate is used in place of routing, their per-gate bound reduces to Eq.~\eqref{eq:dstar} with $c=4$ for small angles.
+Several parts of this model were known. \citet{Barenco1996} showed that decoherence gives the AQFT an optimal degree below $n$. \citet{Nam2013} derived the noiseless loss of a banded QFT; their large-$n$ exponent, $\pi^2/(12\ln2)\cdot4^{-b'}$ with bandwidth $b'=d-1$, is the loss behind Eq.~\eqref{eq:gain}. They also remarked that under noise a larger bandwidth may not help. \citet{Agrawal2025} found that the best banding order of a noisy QFT adder saturates with register size, although they band the addition step, which we keep exact. \citet{White2023} derived the average noiseless loss of a Draper adder with its transforms and additions truncated to the same level, which in our notation is $\pi^2/(2\cdot4^d)$ per qubit. They then restored finer rotations in the addition only, and showed that the transforms can be much coarser than the addition. Our adder, with truncated transforms and an exact addition, is the limiting case of that design. They treat random rotation errors separately, for the untruncated adder, and do not balance the two. \citet{Escofet2026a,Escofet2026b} drop a rotation when omitting it costs less fidelity than the routing it needs. If the cost of one native gate is used in place of routing, their per-gate bound reduces to Eq.~\eqref{eq:dstar} with $c=4$ for small angles.
 
 We therefore do not claim the balance argument or the quadratic loss as new. To our knowledge, the following are:
 \begin{enumerate}
   \item an explicit rule for $d^*$ with an angle-dependent gate error, including the change of slope from $1/2$ to $1$ as $b$ goes to zero (the $b=0$ limit is derived, not confirmed);
-  \item the balance for a noisy adder, $c=16$, when only the transforms are truncated;
+  \item the balance between truncation loss and gate error for that adder, which gives $c=16$ (the adder design itself is not new);
   \item a test with predictions fixed in advance, on three tasks, which separates this rule from the two published heuristics.
 \end{enumerate}
 One closely related paper \citep{Nam2015}, cited by \citet{Nam2020} for the optimal level of approximation under certain errors, was available to us only as an abstract. % TODO before submission: read it, then confirm or change claim 1 and remove this sentence.

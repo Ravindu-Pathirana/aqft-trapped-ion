@@ -60,6 +60,7 @@ Details and how close each one is: `notes/novelty_check.md`.
 - **Agrawal et al. (2025)**, PRA 111, 032408: noise against banding in a QFT adder; the best order saturates with n.
 - **Escofet et al. (2026)**, arXiv:2601.13322 and 2610.00669: drop a rotation when omitting it costs less than routing it.
 - **Nam and Bluemel (2015)**, PRA 92, 042301: optimal AQFT level under certain errors. **Not read yet, no open copy found.**
+- **White et al. (2023)**, PRA 108, 052608 (read as arXiv:2110.00217v2): average loss of a truncated Draper adder, and a design whose transforms are coarser than its addition. Our Task B is the limit of that design. Their level is N = d - 1. No balance against gate noise.
 
 ### What these papers mean for our result
 - **Our measured d\* fits neither published rule** (local depolarising noise, Task A): d* = 6 at ε₂q = 10⁻³ for n = 8–20, where PFA gives 12 and log₂n gives 3–4.3. Like PFA, it depends on ε₂q and hardly on n.

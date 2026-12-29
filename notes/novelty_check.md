@@ -15,13 +15,13 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 | Truncation can lose to gate noise | Nam and Bluemel 2013, Sec. VII | A remark, not worked out |
 | Drop a rotation if omitting it costs less than running it | Escofet et al., arXiv:2601.13322 and 2610.00669 | **Reduces to our rule.** They compare cos^2(theta/2) with routing cost. With the cost of one native gate instead, the bound gives the same d* as `d_model_angle` in over 99.9% of 4000 errors from 1e-5 to 3e-2, for each of b = 1, 0.241, 0.05, 0 (n = 24) |
 | Best degree does not grow with n | Agrawal et al. 2025 (noisy qudit adder); PFA-TQFT | Agrawal: numerical, truncates the addition step. They report no optimum when the QFT itself is banded; we find one, with a different noise model and score |
-| Truncation errors partly cancel in the adder | White et al. 2023, PRA 108, 052608 | They derive the average noiseless loss with transforms and additions truncated. We truncate only the transforms and balance the loss against gate error |
+| Adder with transforms coarser than the addition | White et al. 2023, PRA 108, 052608 (read in full, arXiv v2) | **The circuit is theirs.** Task B is the limit of their "corrected" adder. The noise balance is not in the paper (see below) |
 | H-series gate error falls with the angle | Quantinuum emulator documentation | We use their formula |
 
 ## What we did not find elsewhere
 
 1. A rule for d* with an angle-dependent gate error, and the change of slope from 1/2 to 1 as b goes to 0. Our b = 0 run was inconclusive, so call this limit derived, not confirmed.
-2. The noisy balance for the adder, c = 16, when only the transforms are truncated. The cancellation behind it is known (White et al.).
+2. The balance of truncation loss against gate error for the adder, c = 16. Claim only the balance: truncating the transforms more than the addition is White et al.'s design.
 3. A test with predictions committed before the runs, on three tasks, against both published heuristics.
 4. The reason PFA-TQFT is too high: its bound is linear in the omitted angle, the average loss is quadratic, and its rule compares an angle with a probability.
 
@@ -31,7 +31,22 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 
 **Nam and Bluemel, Phys. Rev. A 92, 042301 (2015).** Nam, Su and Maslov (2020) cite it as "a study of the optimal level of the approximation of the AQFT in the presence of certain errors". That is our question. We found no open copy and read only the abstract. The abstract covers defective gates and the adder. Get it through the university library, or from Nam's thesis (Wesleyan 2016, doi:10.14418/wes01.3.59). If it has a formula for the best bandwidth against error size, change claim 1.
 
-White et al. 2023 was only searched, not read in full. Check its average-loss formula against claim 2.
+Nam and Bluemel, Phys. Rev. A 88, 062310 (2013) and "Streamlining Shor's algorithm" (2013) remove small rotations inside Shor's arithmetic. We read only the abstracts, which describe removing gates, not balancing that against gate noise. Check them if the adder claim becomes important.
+
+## White et al. 2023 against claim 2
+
+Read in full on 29 December 2026 (arXiv:2110.00217v2, not the journal version). Their level N keeps angles down to pi/2^N, so **N = d - 1**.
+
+| Adder | Average noiseless loss per qubit | Source |
+|---|---|---|
+| Transforms and addition both truncated | pi^2/2 4^-d | Their Eq. 18, small-angle limit, in our notation |
+| Transforms truncated, addition exact (Task B) | pi^2/6 4^-d | Ours; not stated in the paper |
+
+- **Same circuit (Sec. VI).** Their correction adds the rotation pi/2^(N+1) for each a_j = 1, then finer ones up to level N + l. These are the addition rotations that truncation removed. With all of them restored, the success formula equals our `task_b_success` to 1e-15 on 300 random cases.
+- **Numerical check** (d = 6, n = 40 and 60, 1500 random pairs each; loss in units of pi^2 4^-d): 0.49 with no correction (theory 1/2), 0.25 with one level (theory 1/4, their L/2 to L/4), 0.17 with all levels (theory 1/6).
+- **Their Eq. 42** covers n additions and n subtractions. Its first factor keeps falling as l grows, so it does not give our 1/6 in the limit. Do not cite it as the source of our constant.
+- **No optimum under noise.** Sec. V treats random rotation-angle errors "under the assumption of no truncation". Truncation and gate error are never combined to find a best level, and there is no depolarising or angle-dependent gate error.
+- **Result:** c = 16 stays, as a claim about the balance only. d* and all results are unchanged.
 
 ## Do not claim
 
