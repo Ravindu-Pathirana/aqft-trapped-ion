@@ -154,7 +154,7 @@ def plot_taska(q: pd.DataFrame, path: Path) -> None:
     ax.set_ylim(2, 16)
     ax.set_xlabel(r"two-qubit error $\varepsilon_{2q}$")
     ax.set_ylabel("best degree d*")
-    ax.set_title("Task A, H2-like noise: d* does not depend on n", fontsize=10)
+    ax.set_title("Task A, H2-like noise: d* depends only weakly on n", fontsize=10)
     ax.legend(frameon=False, fontsize=8)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()

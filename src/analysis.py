@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT))  # so "python src/analysis.py" finds the src packa
 from src.dstar_rules import d_basili, d_pfa  # noqa: E402
 
 N_BOOT, SEED = 1000, 2026
-H2_EPS, PFA_EPS = 1e-3, 4e-3  # H2 two-qubit error; threshold reported by PFA-TQFT
+H2_EPS, PFA_EPS = 1e-3, 4e-3  # H2-like two-qubit error used in our sweeps; threshold reported by PFA-TQFT
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 RAMP = ["#84b9f3", "#519ced", "#2370cd", "#0e3d7e"]  # light to dark = small to large n
@@ -193,7 +193,7 @@ def plot_crossover(gains: pd.DataFrame, stars: pd.DataFrame, path: Path) -> None
                       marker="o", markersize=5, elinewidth=1.2)  # fmt: skip
         left.annotate(f"n = {n}", (g["eps2q"].iloc[-1], y.iloc[-1]), xytext=(8, 0),
                       textcoords="offset points", va="center", fontsize=9, color=INK)  # fmt: skip
-    for x, label, side in ((H2_EPS, "H2", "right"), (PFA_EPS, "PFA-TQFT\nthreshold", "right")):
+    for x, label, side in ((H2_EPS, "H2-like\n(ε = 10⁻³)", "right"), (PFA_EPS, "PFA-TQFT\nthreshold", "right")):
         left.axvline(x, color=MUTED, linewidth=1, linestyle="--")
         left.annotate(label, (x, 0.97), xycoords=("data", "axes fraction"), xytext=(-4, 0),
                       textcoords="offset points", ha=side, va="top", fontsize=9, color=MUTED)  # fmt: skip
@@ -215,7 +215,7 @@ def plot_crossover(gains: pd.DataFrame, stars: pd.DataFrame, path: Path) -> None
         right.plot(n[low], y[low], "v", color=color, markersize=7)
         right.plot(n[high], y[high], "^", color=color, markersize=7)
     right.axhline(H2_EPS, color=MUTED, linewidth=1, linestyle="--")
-    right.annotate("H2", (1, H2_EPS), xycoords=("axes fraction", "data"), xytext=(0, 3),
+    right.annotate("H2-like (ε = 10⁻³)", (1, H2_EPS), xycoords=("axes fraction", "data"), xytext=(0, 3),
                    textcoords="offset points", ha="right", fontsize=9, color=MUTED)  # fmt: skip
     right.set_yscale("log")
     right.set_ylim(floor / 1.4, top * 1.4)
