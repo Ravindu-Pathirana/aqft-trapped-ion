@@ -1,0 +1,7 @@
+series,quantity,form,a,b,c,n_min,n_max
+exact,n_zz_h2,a n^2 + b n + c,0.5,-0.5,4.946e-13,8,18
+exact,depth_2q_h2,a n + b,2,-3,,8,16
+AQFT_4,n_zz_h2,a n + b,3,-6,,8,28
+AQFT_4,depth_2q_h2,a n + b,2,-3,,8,16
+AQFT_6,n_zz_h2,a n + b,5,-15,,8,28
+AQFT_6,depth_2q_h2,a n + b,2,-3,,8,16
