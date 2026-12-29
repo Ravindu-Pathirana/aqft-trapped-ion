@@ -1,4 +1,12 @@
-# Platform error model
+# Platform and error model
+
+## No emulator was used
+
+All experiments run locally, on our own laptops, with Qiskit, Qiskit Aer and our fast Task A sampler. AQORA, the Quantinuum H2 emulator and qBraid are not used. On 27 December 2026 the supervisor said that the emulator is not needed. We take published numbers from the H2 emulator data sheet, but no result comes from the emulator or from hardware. Our data are "H2-like local simulation".
+
+This matters for the claims: the real H2 and its emulator also have memory, crosstalk, leakage and coherent errors, which our main model leaves out.
+
+## Two-qubit error
 
 The main model for d* uses an angle-dependent two-qubit error (decision of 29 December 2026). It follows the form given for the Quantinuum H2 emulator:
 

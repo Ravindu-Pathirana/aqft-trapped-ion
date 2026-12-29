@@ -58,7 +58,7 @@
 - **Our measured d\* fits neither published rule** (local depolarising noise, Task A): d* = 6 at ε₂q = 10⁻³ for n = 8–20, where PFA gives 12 and log₂n gives 3–4.3. Like PFA, it depends on ε₂q and hardly on n.
 - **Possible explanation (our derivation, not from a paper):** In Task A the success lost by dropping a rotation grows with the angle **squared**, not with the angle. Lowering the degree from d to d−1 costs about (2π/2^d)²/4 per qubit, and saves one gate, worth about ε₂q. Setting them equal gives **d\* ≈ ⌊log₂(π/√ε₂q)⌋**, capped at n.
 - **Check against our sweep:** it equals the measured d* in 125 of 135 sweep settings (n, ε₂q, SPAM) and is never off by more than 1. The PFA rule, also capped at n, matches 25 of 135; log₂n (rounded) matches 12 of 135.
-- **Caution:** We found this rule after seeing the sweep, so the sweep is not an independent test. It is derived only for Task A with depolarising noise. Tasks B and C and the H2 emulator are the real tests.
+- **Caution:** We found this rule after seeing the sweep, so the sweep is not an independent test. It is derived only for Task A with depolarising noise. Tasks B and C are the real tests: see `notes/m4_angle_results.md`. The H2 emulator was not used.
 
 ---
 
