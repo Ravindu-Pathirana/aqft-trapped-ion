@@ -1,7 +1,6 @@
 """pytket versions of the AQFT and Task A circuits.
 
-Fallback only: the main emulator path is the Guppy program in src.circuits.
-Use this if the target device does not accept Guppy/HUGR programs. pytket
+Used by src/cost_table.py, which compiles these circuits offline for the H2 gate set. pytket
 angles are in half-turns, and its unitaries put qubit 0 as the most significant
 bit, so compare with ``Operator(qc).reverse_qargs()`` in Qiskit.
 """

@@ -7,7 +7,8 @@
 
 Every rule is limited to 2 <= d <= n. eps is the two-qubit error eps2q.
 
-Angle-dependent gate error (task 4.3), from the H2 emulator data sheet with przz_power = 1:
+Angle-dependent gate error (task 4.3), with numbers published in the H2 emulator data sheet
+(przz_power = 1). We use the numbers only; nothing was run on the emulator:
 an RZZ(theta) gate has error (przz_a |theta| / pi + przz_b) p2. A controlled phase CP(phi) is
 RZZ(phi / 2) plus one-qubit RZ gates, so R_k (phi = 2 pi / 2^k) has |theta| / pi = 2^-k and
 

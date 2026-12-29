@@ -1,7 +1,8 @@
 """H2-like noise: depolarizing gates plus readout flips, or coherent over-rotation.
 
 'H2-like' means matched error rates only. Quantinuum's own H2 emulator also models
-coherent, memory and crosstalk errors, so local rows never stand in for its results.
+coherent, memory and crosstalk errors. We did not run on it, so call our results H2-like local
+simulation, never emulator or hardware results.
 """
 
 from __future__ import annotations

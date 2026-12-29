@@ -13,8 +13,7 @@ percentile bootstraps that resample both the inputs and the shots.
            Negative means the exact QFT is best.
     eps*   the two-qubit error where the gain crosses zero, interpolated in log(eps)
 
-These are local H2-like results. Emulator rows get their own call to dstar_table and
-are never pooled with them.
+These are H2-like local simulations. No emulator or hardware was used.
 """
 
 from __future__ import annotations

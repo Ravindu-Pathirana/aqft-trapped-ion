@@ -3,7 +3,7 @@
     python src/run_local.py taskA    every (n, d), noiseless and H2-like  (task 3.3)
     python src/run_local.py eps      two-qubit error x SPAM sweep         (task 3.4)
     python src/run_local.py coherent over-rotation instead of random errors (task 3.6)
-    python src/run_local.py jobs     the jobs in config/emulator_jobs.csv on Aer
+    python src/run_local.py jobs     unused: the old emulator job list on Aer
 
 taskA, eps and coherent use the sampler in src/fast_task_a.py. "taskA --engine aer" runs the same
 grid on qiskit-aer as a check, into its own file (slow above n = 16, so use --n).
@@ -59,7 +59,7 @@ JOB_COLUMNS = ["run_id", "device", "task", "n", "d", "x", "shots"]
 
 
 def load_jobs(path: Path) -> list[dict]:
-    """Read the emulator job list. Only Task A is supported."""
+    """Read the old emulator job list (unused). Only Task A is supported."""
     jobs = []
     with path.open(newline="") as f:
         for row in csv.DictReader(f):
@@ -197,7 +197,7 @@ def run_sweep(runs: list[dict], out: Path, workers: int) -> None:
 
 
 def run_jobs(jobs: list[dict], seed: int, out: Path) -> None:
-    """Run the emulator job list on Aer, so each emulator row has a local partner."""
+    """Run the old emulator job list on Aer. Unused in the final study."""
     done = {(r["run_id"], r["device"]) for r in read_rows(out)}
     for job in jobs:
         for device, noise in (("aer-noiseless", None), ("aer-h2like", h2_like_noise())):

@@ -1,8 +1,7 @@
-"""One results-row format for every platform, so local and emulator CSVs line up.
+"""One results-row format for every local engine, told apart by the platform column.
 
-Platforms are told apart by the platform column and must not be pooled.
-n_cp_logical comes from the Qiskit circuit; n_2q_compiled and depth_compiled come
-from the platform and stay empty if it does not report them.
+n_cp_logical comes from the Qiskit circuit. n_2q_compiled and depth_compiled were meant for
+emulator runs, which were dropped, so they stay empty.
 """
 
 from __future__ import annotations
@@ -21,7 +20,7 @@ RESULT_COLUMNS = [
     "counts_json", "timestamp", "git_commit",
 ]  # fmt: skip
 
-# Rows written by src/run_qbraid.py and src/run_local.py.
+# Only for the unused emulator job list (src/run_qbraid.py and run_local.py jobs).
 QBRAID_COLUMNS = [
     "run_id", "platform", "device", "n", "d", "x", "shots", "success", "counts_json",
     "n_cp_logical", "n_rzz_compiled", "depth_compiled", "wall_time_s", "job_id",
