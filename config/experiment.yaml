@@ -17,9 +17,3 @@ spam_sweep: [0.0, 1.0e-3, 1.0e-2]
 sweep_inputs_per_n: 20
 sweep_shots: 100000
 coherent_eps2q: [1.0e-3, 1.0e-2]   # coherent versus random errors (task 3.6)
-
-aqora:
-  project: aqft-trapped-ion
-  config_class: null   # TODO confirm in AQORA docs (QuantinuumConfig or HeliosConfig)
-  device_name: null    # TODO confirm in AQORA docs
-  noise: true          # false = matched noise-off runs

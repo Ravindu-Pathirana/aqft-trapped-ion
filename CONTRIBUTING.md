@@ -10,7 +10,7 @@
    git config user.email "you@example.com"
    ```
 
-3. Put your own qBraid key in `.env`.
+The study runs locally, so no platform account or key is needed.
 
 ## Branches
 
@@ -36,15 +36,17 @@
 - To add a package, install it, run `pip freeze > requirements.txt`, commit that file and tell the other person.
 - After pulling a change to `requirements.txt`, run `bash scripts/setup.sh` again.
 
-## Keys and credits
+## Keys
 
 - This repository is public. Keys belong only in `.env`, which git ignores. If a key is ever committed, replace it at once: deleting it later is not enough.
-- Never run a job that costs credits unless both of us agree.
+- Do not submit jobs to any outside platform. The emulator route was dropped: see `notes/scope_change.md`.
 
 ## Results and shared files
 
 - Each results file has one owner, the owner of its tracker task. Only that person appends to it, so branches do not conflict.
-- Never edit results by hand, and never pool emulator and local rows: compare them through the `platform` column.
+- Never edit results by hand, and never change a results file that is already committed. New runs go to new files.
+- Write and commit a predictions file before the runs that test it, and never change it afterwards.
+- Call our data "H2-like local simulation", never emulator or hardware results.
 - Commit code before a run that counts. `git_commit` then records the exact version, without `-dirty`.
 - Agree before changing `config/experiment.yaml` or the columns in `src/results_schema.py`.
 - The tracker is a binary file that git cannot merge, so only one person edits it at a time.

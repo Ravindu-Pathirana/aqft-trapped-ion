@@ -1,9 +1,12 @@
 """Run Task A (Qiskit circuits) on emulators through qBraid.
 
-    python src/run_qbraid.py --dry-run         run the jobs on local Aer, contact nothing
-    python src/run_qbraid.py                   submit new jobs (asks first), wait, save
-    python src/run_qbraid.py --fetch           save finished jobs, submit nothing
-    python src/run_qbraid.py --retry-failed    also resubmit failed jobs
+NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
+notes/scope_change.md). Kept for the record: do not submit jobs with it.
+
+    python legacy/run_qbraid.py --dry-run         run the jobs on local Aer, contact nothing
+    python legacy/run_qbraid.py                   submit new jobs (asks first), wait, save
+    python legacy/run_qbraid.py --fetch           save finished jobs, submit nothing
+    python legacy/run_qbraid.py --retry-failed    also resubmit failed jobs
 
 Only free simulators are used: if a device's price is unknown or above 0, nothing
 is submitted. Safe to re-run: results/jobs_log.csv is append-only, and the last row
@@ -28,10 +31,11 @@ import yaml
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # so "python src/run_qbraid.py" finds the src package
+sys.path.insert(0, str(ROOT))  # so "python legacy/run_qbraid.py" finds the src package
 
-from src.results_schema import QBRAID_COLUMNS, append_row, now, read_rows  # noqa: E402
-from src.run_local import JOB_COLUMNS, load_jobs, result_row, run_aer  # noqa: E402
+from legacy.job_list import JOB_COLUMNS, QBRAID_COLUMNS, load_jobs, result_row  # noqa: E402
+from src.results_schema import append_row, now, read_rows  # noqa: E402
+from src.run_local import run_aer  # noqa: E402
 from src.tasks import task_a  # noqa: E402
 
 LOG_COLUMNS = ["timestamp", *JOB_COLUMNS, "job_id", "status", "cost", "message"]
@@ -262,7 +266,7 @@ def main(argv: list[str] | None = None) -> None:
     mode.add_argument("--retry-failed", action="store_true", help="also resubmit failed jobs")
     ap.add_argument("--timeout", type=int, default=600, help="seconds to wait per job")
     ap.add_argument("--config", type=Path, default=ROOT / "config/experiment.yaml")
-    ap.add_argument("--jobs", type=Path, default=ROOT / "config/emulator_jobs.csv")
+    ap.add_argument("--jobs", type=Path, default=ROOT / "legacy/emulator_jobs.csv")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     args = ap.parse_args(argv)
 

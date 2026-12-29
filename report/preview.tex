@@ -1,0 +1,12 @@
+% Builds the section on its own, for checking: cd report && latexmk -pdf preview.tex
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,url}
+\usepackage[numbers]{natbib}
+\graphicspath{{../figures/}}
+\begin{document}
+\input{dstar_model}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

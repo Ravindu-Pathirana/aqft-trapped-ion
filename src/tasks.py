@@ -1,4 +1,4 @@
-"""Benchmark task circuits (Qiskit). The Guppy Task A is src.guppy_circuits.make_task_a.
+"""Benchmark task circuits (Qiskit).
 
 Task A (known-answer transform, QED-C style):
     Prepare the Fourier state QFT|x> using single-qubit gates only, apply the

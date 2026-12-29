@@ -1,0 +1,109 @@
+% Report section for task 4.6. Include with \input{dstar_model}; needs amsmath, booktabs, graphicx, natbib.
+% Numbers: notes/m4_angle_results.md, results/angle_slopes.csv, results/angle_jumps.csv,
+% results/strong_test_cells.csv, results/dstar_model_taskA.csv. Prior work: notes/novelty_check.md.
+\section{A model for the optimal degree}
+\label{sec:dstar-model}
+
+Raising the degree from $d$ to $d+1$ adds the rotations $R_{d+1}$. Each one removes some truncation error and adds some gate error. The optimal degree $d^*$ is where the next rotation stops paying for itself. This section turns that statement into a formula, tests it on three tasks, and separates what is new from what was known. All data are H2-like local simulations; nothing was run on the H2 device or its emulator.
+
+\subsection{Derivation}
+
+\paragraph{Truncation loss.} In Task A the output is a product state, and a phase error $\delta_j$ on qubit $j$ multiplies the success probability by $\cos^2(\delta_j/2) \approx 1-\delta_j^2/4$. $\mathrm{AQFT}_d$ omits the angles $2\pi/2^k$ with $k>d$. Averaged over random inputs, and away from the end of the register, this gives $\langle\delta_j^2\rangle/4 = \pi^2/(3\cdot 4^d)$. Keeping $R_{d+1}$ therefore recovers
+\begin{equation}
+  \frac{\pi^2}{3}\left(4^{-d}-4^{-(d+1)}\right) = \frac{\pi^2}{4\cdot 4^{d}}
+  \label{eq:gain}
+\end{equation}
+per added gate. The loss falls as the \emph{square} of the omitted angle.
+
+\paragraph{Gate error.} The error of a native $R_{ZZ}(\theta)$ gate on the H-series falls with its angle. We use the linear form of the Quantinuum noise model \citep{QuantinuumNoise}. A controlled rotation $R_k$ has $|\theta|/\pi = 2^{-k}$, so its error is
+\begin{equation}
+  \varepsilon_k = \varepsilon\left[\,b + 2(1-b)\,2^{-k}\right],
+  \label{eq:gate-error}
+\end{equation}
+where $\varepsilon$ is the error of the fully entangling gate and $b$ is the part that does not depend on the angle. Our main case is $b=0.241$ and $\varepsilon=1.28\times10^{-3}$; $b=1$ is a uniform error. We assume that any two-qubit error spoils the shot.
+
+\paragraph{Rule.} Both sides are per added gate, and the same $n-d$ gates are added on each side, so $n$ cancels. The optimal degree is the smallest $d$ for which the next rotation costs at least what it recovers:
+\begin{equation}
+  d^* = \min\left\{ d \ge 2 : \frac{\pi^2}{c\,4^{d}} \le \varepsilon_{d+1} \right\}, \qquad d^*\le n,
+  \label{eq:dstar}
+\end{equation}
+with $c=4$ for Task A, and also for Task C, where we take the same balance over. In the adder (Task B) the forward and inverse transforms both add gates, which doubles the noise cost. Their truncation errors partly cancel: the average loss per qubit is $\pi^2/(6\cdot4^d)$, half that of Task A, which halves the gain. Hence $c=16$. For $b=1$ the rule has the closed form
+\begin{equation}
+  d^* = \left\lceil \tfrac12 \log_2 \frac{\pi^2}{4\varepsilon} \right\rceil .
+  \label{eq:uniform}
+\end{equation}
+
+\paragraph{Slope.} Equation~\eqref{eq:dstar} predicts how fast $d^*$ grows as gates improve. If $b>0$, small rotations have a constant error and $d^*$ rises by $1/2$ for each halving of $\varepsilon$ once $b$ dominates. If $b=0$, the gate error shrinks with the angle and the slope is $1$. PFA-TQFT \citep{PFA2026} has slope $1$ for every device, because it compares the rotation \emph{angle} with an error probability. Its error bound is linear in the omitted angle. That is valid as an upper bound, but the average loss in Eq.~\eqref{eq:gain} is quadratic.
+
+\subsection{Tests}
+
+The uniform rule was derived after we had seen the first Task A sweep. It matches the measured $d^*$ in 125 of 135 settings, against 25 for PFA-TQFT and 6 for $\lfloor\log_2 n\rfloor$, but that comparison is not an independent test. For the two tests below, the predictions were committed to the repository before the runs.
+
+\paragraph{Slope and thresholds (Task A).} We simulated $n=12,16,20$ at every degree, with 20 inputs and $10^5$ shots each, and fitted $d^* = a + s\log_2(1/\varepsilon) + c_n\log_2 n$ (Table~\ref{tab:slopes}, Fig.~\ref{fig:slope}). At $b=0.241$ the slope is $0.516$ with a 95\% interval of $[0.499, 0.542]$. This agrees with $1/2$ and rules out $1$. The errors at which $d^*$ switches, averaged over $n$, are 0.96 to 0.97 of the predicted values for $d=5,6,7$, and the prediction lies in all three intervals.
+
+\begin{table}[t]
+  \caption{Fitted slope $s$ of $d^*$ against $\log_2(1/\varepsilon)$ and coefficient $c_n$ of $\log_2 n$, with 95\% bootstrap intervals. No limiting slope applies at $b=0.05$ over this range.}
+  \label{tab:slopes}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    $b$ & predicted $s$ & fitted $s$ & fitted $c_n$ \\
+    \midrule
+    1     & 0.5 & 0.505 [0.493, 0.514] & 0.23 [$-0.03$, 0.52] \\
+    0.241 & 0.5 & 0.516 [0.499, 0.542] & 0.26 [$-0.04$, 0.57] \\
+    0.05  & --  & 0.588 [0.535, 0.657] & 0.23 [$-0.05$, 0.55] \\
+    0     & 1   & 0.689 [0.516, 0.975] & 3.15 [1.48, 5.37] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_dstar_vs_b.png}
+  \caption{Optimal degree against two-qubit error in Task A, for four values of the angle-independent part $b$. Points are measured, solid lines are the model's own success curves, steps are Eq.~\eqref{eq:dstar}, and the dotted line is PFA-TQFT. At $b=0$ the success curves are too flat to locate the optimum.}
+  \label{fig:slope}
+\end{figure*}
+
+The case $b=0$ did not confirm the prediction: the interval excludes a slope of $1$. Its success curves are so flat beyond $d\approx10$ that shot noise often picks the best degree. Adding the same shot noise to the model's own curves gives slopes between 0.60 and 1.07, so this case neither supports nor rejects the model.
+
+\paragraph{Blind test (Tasks B and C).} With $b=0.241$ fixed, we predicted $d^*$ for 12 settings of the adder and of phase estimation (Table~\ref{tab:blind}). Equation~\eqref{eq:dstar} gave the measured degree in 11 of them and lay inside the 95\% interval in all 12. The one miss is Task C at $n=8$, $\varepsilon=10^{-2}$, where we measured 6 and predicted 5. The uniform rule gave the measured degree in 2 of 12, so the angle dependence matters even at this size.
+
+\begin{table}[t]
+  \caption{Blind test on Tasks B and C (six settings each): settings where a rule gives the measured $d^*$, settings where it lies in the 95\% interval, and mean absolute error in degrees.}
+  \label{tab:blind}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Rule & exact & in interval & mean error \\
+    \midrule
+    Eq.~\eqref{eq:dstar}, $b=0.241$ & 11/12 & 12/12 & 0.08 \\
+    Eq.~\eqref{eq:dstar}, $b=1$     & 2/12  & 6/12  & 0.92 \\
+    PFA-TQFT                        & 4/12  & 8/12  & 1.58 \\
+    $\lfloor\log_2 n\rfloor$        & 0/12  & 0/12  & 2.83 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Relation to earlier work}
+
+Several parts of this model were known. \citet{Barenco1996} showed that decoherence gives the AQFT an optimal degree below $n$. \citet{Nam2013} derived the noiseless loss of a banded QFT; their large-$n$ exponent, $\pi^2/(12\ln2)\cdot4^{-b'}$ with bandwidth $b'=d-1$, is the loss behind Eq.~\eqref{eq:gain}. They also remarked that under noise a larger bandwidth may not help. \citet{Bogdanov2022} gave an explicit optimal depth for random phase errors of size $e$, $k_0=\log_2(2\pi/e)$, where the smallest kept angle equals the noise, and checked it by simulation at two settings. The error probability of such a gate grows as $e^2$, so their rule already implies a slope of $1/2$ against error probability. PFA-TQFT has the same form but puts the error probability in place of $e$. \citet{Agrawal2025} found that the best banding order of a noisy QFT adder saturates with register size, although they band the addition step, which we keep exact. \citet{White2023} derived the average noiseless loss of a Draper adder with its transforms and additions truncated to the same level, which in our notation is $\pi^2/(2\cdot4^d)$ per qubit. They then restored finer rotations in the addition only, and showed that the transforms can be much coarser than the addition. Our adder, with truncated transforms and an exact addition, is the limiting case of that design. They treat random rotation errors separately, for the untruncated adder, and do not balance the two. \citet{Escofet2026a,Escofet2026b} drop a rotation when omitting it costs less fidelity than the routing it needs. If the cost of one native gate is used in place of routing, their per-gate bound reduces to Eq.~\eqref{eq:dstar} with $c=4$ for small angles. On a trapped-ion processor, \citet{Yale2024} dropped two-qubit gates below a fixed angle, because a small rotation can cost more than it contributes; they did not derive the best threshold.
+
+We therefore do not claim the balance argument, the quadratic loss or the slope of $1/2$ for uniform error as new. To our knowledge, the following are:
+\begin{enumerate}
+  \item an explicit rule for $d^*$ with an angle-dependent gate error, including the change of slope from $1/2$ to $1$ as $b$ goes to zero (the $b=0$ limit is derived, not confirmed);
+  \item the balance between truncation loss and gate error for that adder, which gives $c=16$ (the adder design itself is not new);
+  \item a test with predictions fixed in advance, on three tasks, which separates this rule from the two published heuristics.
+\end{enumerate}
+One closely related paper \citep{Nam2015}, cited by \citet{Nam2020} for the optimal level of approximation under certain errors, was available to us only as an abstract. % TODO before submission: read it, then confirm or change claim 1 and remove this sentence.
+
+\subsection{Limits}
+
+\begin{itemize}
+  \item The simulation uses the same error law as the model. The tests check the model's approximations, not whether H2 behaves this way. Memory, crosstalk, leakage and coherent errors are left out.
+  \item The values $b=0.241$ and $\varepsilon=1.28\times10^{-3}$ have not been checked against the data sheet. Quantinuum defines this parameter as a fault probability, whereas we used it as an average infidelity. Converting it gives $\varepsilon\approx1.02\times10^{-3}$, which leaves every predicted $d^*$ for $n=4$ to $20$ unchanged. % TODO: verify both values.
+  \item The rule has no $n$, but the fitted $c_n$ is about 0.25 with wide intervals, and the model's own curves give 0.23 to 0.29 for $b>0$. A weak dependence on $n$ is not excluded.
+  \item Tasks B and C were tested only up to $n=8$ and $n=10$. At the smallest sizes the cap $d\le n$ makes some settings easy. The blind test was not fully blind, because $d^*$ under uniform noise was already known at similar errors.
+\end{itemize}

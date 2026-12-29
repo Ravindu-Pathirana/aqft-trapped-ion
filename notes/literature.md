@@ -54,11 +54,21 @@
 - **Trapped-ion detail:** On H1.1 a controlled phase can be one arbitrary-angle two-qubit gate instead of two CNOTs, which raised QFT fidelity. This supports counting one two-qubit gate per rotation in our noise model.
 - **Our deviation:** We do not clip negative values to 0, so averages over runs stay unbiased (`src/metrics.py`). We add the degree d, which they do not vary.
 
+### Added in the novelty check (task 4.6)
+Details and how close each one is: `notes/novelty_check.md`.
+- **Nam and Bluemel (2013)**, PRA 87, 032333: noiseless loss of the banded QFT, the same 4^-d term as ours. Their bandwidth is b = d - 1.
+- **Agrawal et al. (2025)**, PRA 111, 032408: noise against banding in a QFT adder; the best order saturates with n.
+- **Escofet et al. (2026)**, arXiv:2601.13322 and 2610.00669: drop a rotation when omitting it costs less than routing it.
+- **Nam and Bluemel (2015)**, PRA 92, 042301: optimal AQFT level under certain errors. **Not read yet, no open copy found.**
+- **White et al. (2023)**, PRA 108, 052608 (read as arXiv:2110.00217v2): average loss of a truncated Draper adder, and a design whose transforms are coarser than its addition. Our Task B is the limit of that design. Their level is N = d - 1. No balance against gate noise.
+- **Bogdanov et al. (2022)**, arXiv:2201.03068: optimal AQFT depth k0 = log2(2 pi / e) for random phase errors of size e. PFA uses the same form with the error probability in place of e. Our rule for uniform error has the same slope 1/2 against error probability.
+- **Yale et al. (2024)**, arXiv:2411.01094: trapped-ion compilation that drops gates below a fixed angle.
+
 ### What these papers mean for our result
 - **Our measured d\* fits neither published rule** (local depolarising noise, Task A): d* = 6 at ε₂q = 10⁻³ for n = 8–20, where PFA gives 12 and log₂n gives 3–4.3. Like PFA, it depends on ε₂q and hardly on n.
 - **Possible explanation (our derivation, not from a paper):** In Task A the success lost by dropping a rotation grows with the angle **squared**, not with the angle. Lowering the degree from d to d−1 costs about (2π/2^d)²/4 per qubit, and saves one gate, worth about ε₂q. Setting them equal gives **d\* ≈ ⌊log₂(π/√ε₂q)⌋**, capped at n.
 - **Check against our sweep:** it equals the measured d* in 125 of 135 sweep settings (n, ε₂q, SPAM) and is never off by more than 1. The PFA rule, also capped at n, matches 25 of 135; log₂n (rounded) matches 12 of 135.
-- **Caution:** We found this rule after seeing the sweep, so the sweep is not an independent test. It is derived only for Task A with depolarising noise. Tasks B and C and the H2 emulator are the real tests.
+- **Caution:** We found this rule after seeing the sweep, so the sweep is not an independent test. It is derived only for Task A with depolarising noise. Tasks B and C are the real tests: see `notes/m4_angle_results.md`. The H2 emulator was not used.
 
 ---
 

@@ -11,8 +11,8 @@ Convention used throughout the project (see the proposal, Section 3.1):
   The swaps do not depend on d, so including them would add the same noise to
   every degree and hide the effect of d.
 
-The Guppy version is in src/guppy_circuits.py and the pytket one in
-src/fallback_pytket.py.
+The pytket version is in src/fallback_pytket.py (used for the cost table). An unused Guppy
+version is in legacy/guppy_circuits.py.
 """
 
 from __future__ import annotations

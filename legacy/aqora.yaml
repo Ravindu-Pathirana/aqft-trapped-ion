@@ -1,0 +1,6 @@
+# Was the aqora section of config/experiment.yaml. Never confirmed, never used.
+aqora:
+  project: aqft-trapped-ion
+  config_class: null   # TODO confirm in AQORA docs (QuantinuumConfig or HeliosConfig)
+  device_name: null    # TODO confirm in AQORA docs
+  noise: true          # false = matched noise-off runs

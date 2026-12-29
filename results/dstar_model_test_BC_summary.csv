@@ -1,0 +1,9 @@
+task,rule,cells,in_CI,exact,mean_abs_err
+B,d_model,8,1.0,0.88,0.12
+B,d_closed,8,1.0,0.62,0.38
+B,basili,8,0.25,0.12,1.5
+B,pfa,8,0.5,0.12,2.88
+C,d_model,10,1.0,0.7,0.4
+C,d_closed,10,1.0,0.7,0.4
+C,basili,10,0.0,0.0,2.4
+C,pfa,10,0.6,0.3,2.6

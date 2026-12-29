@@ -22,11 +22,6 @@ fi
 chmod +x .githooks/*
 git config core.hooksPath .githooks
 
-if [ ! -f .env ]; then
-    (umask 077 && cp .env.example .env)
-    echo "Created .env: add your qBraid key to it."
-fi
-
 .venv/bin/python -m pytest -q tests/test_smoke.py tests/test_environment.py
 echo "Ready. Activate the environment with: source .venv/bin/activate"
 case "$(git config user.email || true)" in

@@ -3,13 +3,14 @@
 from types import SimpleNamespace as NS
 
 import pytest
+
+pytest.importorskip("qbraid", reason="unused emulator route")
 from qbraid.runtime import JobStatus
 from qbraid_core.services.runtime import QuantumRuntimeServiceRequestError as ApiError
 
-import src.run_qbraid as rq
-from src.noise import h2_like_noise
+import legacy.run_qbraid as rq
 from src.results_schema import read_rows
-from src.run_local import load_jobs, run_aer
+from legacy.job_list import load_jobs
 
 H2 = "quantinuum:quantinuum:sim:h2-1le"
 QASM = 'OPENQASM 2.0; include "hqslib1.inc"; qreg q[2]; creg c[2]; '
@@ -158,14 +159,6 @@ def test_unreadable_compiled_program_leaves_columns_blank():
     assert columns == {} and why
 
 
-def test_h2_like_noise_applies_to_every_cp():
-    job = {"n": 8, "d": 8, "x": 5, "shots": 20000}
-    counts, _ = run_aer(job, 2026, h2_like_noise())
-    # 28 cp at 1e-3 and 8 readouts at 1e-3, plus tiny single-qubit terms. Some errors
-    # leave the answer unchanged, so this bounds the success from both sides.
-    assert 0.955 < counts["00000101"] / 20000 < 0.99
-
-
 def test_example_job_list_loads():
-    jobs = load_jobs(rq.ROOT / "config/emulator_jobs.csv")
+    jobs = load_jobs(rq.ROOT / "legacy/emulator_jobs.csv")
     assert {(j["n"], j["d"]) for j in jobs} == {(4, 2), (4, 3), (4, 4), (8, 2), (8, 3), (8, 8)}
