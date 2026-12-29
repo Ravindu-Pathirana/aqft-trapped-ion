@@ -8,9 +8,9 @@ pytest.importorskip("qbraid", reason="unused emulator route")
 from qbraid.runtime import JobStatus
 from qbraid_core.services.runtime import QuantumRuntimeServiceRequestError as ApiError
 
-import src.run_qbraid as rq
+import legacy.run_qbraid as rq
 from src.results_schema import read_rows
-from src.run_local import load_jobs
+from legacy.job_list import load_jobs
 
 H2 = "quantinuum:quantinuum:sim:h2-1le"
 QASM = 'OPENQASM 2.0; include "hqslib1.inc"; qreg q[2]; creg c[2]; '
@@ -160,5 +160,5 @@ def test_unreadable_compiled_program_leaves_columns_blank():
 
 
 def test_example_job_list_loads():
-    jobs = load_jobs(rq.ROOT / "config/emulator_jobs.csv")
+    jobs = load_jobs(rq.ROOT / "legacy/emulator_jobs.csv")
     assert {(j["n"], j["d"]) for j in jobs} == {(4, 2), (4, 3), (4, 4), (8, 2), (8, 3), (8, 8)}

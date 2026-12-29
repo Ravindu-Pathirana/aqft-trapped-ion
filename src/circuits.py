@@ -12,7 +12,7 @@ Convention used throughout the project (see the proposal, Section 3.1):
   every degree and hide the effect of d.
 
 The pytket version is in src/fallback_pytket.py (used for the cost table). An unused Guppy
-version is in src/guppy_circuits.py.
+version is in legacy/guppy_circuits.py.
 """
 
 from __future__ import annotations

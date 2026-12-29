@@ -3,10 +3,10 @@
 NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
 notes/scope_change.md). Kept for the record: do not submit jobs with it.
 
-    python src/run_emulator.py --dry-run         local, noiseless, uses no quota
-    python src/run_emulator.py                   submit pending runs, wait, fetch
-    python src/run_emulator.py --no-wait         submit and fetch what is ready
-    python src/run_emulator.py --retry-failed    also resubmit failed runs
+    python legacy/run_emulator.py --dry-run         local, noiseless, uses no quota
+    python legacy/run_emulator.py                   submit pending runs, wait, fetch
+    python legacy/run_emulator.py --no-wait         submit and fetch what is ready
+    python legacy/run_emulator.py --retry-failed    also resubmit failed runs
 
 Safe to re-run: completed runs are skipped, and submitted jobs are fetched
 rather than submitted again. results/aqora_jobs_log.csv is append-only; the last row
@@ -31,10 +31,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # so "python src/run_emulator.py" finds the src package
+sys.path.insert(0, str(ROOT))  # so "python legacy/run_emulator.py" finds the src package
 
 from src.circuits import aqft_qiskit  # noqa: E402
-from src.guppy_circuits import guppy_counts, make_task_a  # noqa: E402
+from legacy.guppy_circuits import guppy_counts, make_task_a  # noqa: E402
 from src.results_schema import (  # noqa: E402
     RESULT_COLUMNS,
     append_row,
@@ -128,7 +128,7 @@ def dry_run(runs: list[dict], cfg: dict, results_csv: Path) -> None:
 
 
 def build_backend_config(acfg: dict):
-    """Backend config from the aqora section of config/experiment.yaml."""
+    """Backend config from legacy/aqora.yaml."""
     from qnexus.models import (
         HeliosConfig, HeliosEmulatorConfig, NoErrorModel, QuantinuumConfig,
     )  # fmt: skip
@@ -137,7 +137,7 @@ def build_backend_config(acfg: dict):
     if not cls or not device:
         raise SystemExit(
             "Not submitting: set aqora.config_class and aqora.device_name in "
-            "config/experiment.yaml (confirm both in the AQORA docs), or use --dry-run."
+            "legacy/aqora.yaml (confirm both in the AQORA docs), or use --dry-run."
         )
     if not isinstance(noise, bool):
         raise SystemExit("aqora.noise must be true or false")
@@ -294,11 +294,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--no-wait", action="store_true", help="do not wait for queued jobs")
     ap.add_argument("--retry-failed", action="store_true", help="resubmit failed runs")
     ap.add_argument("--config", type=Path, default=ROOT / "config/experiment.yaml")
-    ap.add_argument("--jobs", type=Path, default=ROOT / "config/aqora_jobs.csv")
+    ap.add_argument("--jobs", type=Path, default=ROOT / "legacy/aqora_jobs.csv")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     args = ap.parse_args(argv)
 
-    cfg = yaml.safe_load(args.config.read_text())
+    cfg = yaml.safe_load((ROOT / "legacy/aqora.yaml").read_text())
+    cfg |= yaml.safe_load(args.config.read_text())
     if args.dry_run:
         runs = load_runs(cfg, args.jobs, "selene_local")
         dry_run(runs, cfg, args.results_dir / "dry_run_taskA.csv")

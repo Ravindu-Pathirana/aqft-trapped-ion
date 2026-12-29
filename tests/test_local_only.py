@@ -6,9 +6,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UNUSED = {"run_qbraid", "run_emulator", "guppy_circuits"}  # kept for the record only
+UNUSED = {"legacy"}  # the old emulator code, kept for the record only
 BANNED = ("guppylang", "selene_sim", "selene_core", "hugr", "qnexus", "qbraid", "qbraid_core", "dotenv")
-MAIN = sorted(p.stem for p in (ROOT / "src").glob("*.py") if p.stem not in UNUSED | {"__init__"})
+MAIN = sorted(p.stem for p in (ROOT / "src").glob("*.py") if p.stem != "__init__")
 
 
 def test_main_modules_import_without_emulator_packages():

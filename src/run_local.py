@@ -3,7 +3,6 @@
     python src/run_local.py taskA    every (n, d), noiseless and H2-like  (task 3.3)
     python src/run_local.py eps      two-qubit error x SPAM sweep         (task 3.4)
     python src/run_local.py coherent over-rotation instead of random errors (task 3.6)
-    python src/run_local.py jobs     unused: the old emulator job list on Aer
 
 taskA, eps and coherent use the sampler in src/fast_task_a.py. "taskA --engine aer" runs the same
 grid on qiskit-aer as a check, into its own file (slow above n = 16, so use --n).
@@ -16,7 +15,6 @@ order or the number of workers.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import os
 import sys
@@ -44,7 +42,6 @@ from src.metrics import (  # noqa: E402
 )
 from src.noise import add_angle_noise, h2_like_noise  # noqa: E402
 from src.results_schema import (  # noqa: E402
-    QBRAID_COLUMNS,
     RESULT_COLUMNS,
     append_row,
     git_commit,
@@ -55,43 +52,6 @@ from src.results_schema import (  # noqa: E402
 from src.tasks import task_a, task_a_inputs  # noqa: E402
 
 KEEP_COUNTS = {"noiseless", "h2like"}  # noise tags whose full counts are stored
-JOB_COLUMNS = ["run_id", "device", "task", "n", "d", "x", "shots"]
-
-
-def load_jobs(path: Path) -> list[dict]:
-    """Read the old emulator job list (unused). Only Task A is supported."""
-    jobs = []
-    with path.open(newline="") as f:
-        for row in csv.DictReader(f):
-            job = {k: row[k].strip() for k in JOB_COLUMNS}
-            job.update({k: int(job[k]) for k in ("n", "d", "x", "shots")})
-            if job["task"] != "A":
-                raise ValueError(f"unsupported task {job['task']!r} in {path.name}")
-            job["d"] = min(job["d"], job["n"])
-            jobs.append(job)
-    ids = [j["run_id"] for j in jobs]
-    if len(set(ids)) != len(ids):
-        raise ValueError(f"duplicate run_id in {path.name}")
-    return jobs
-
-
-def result_row(job: dict, platform: str, device: str, counts: dict, **extra) -> dict:
-    """Build a row. Raises if the counts keys are not n-bit strings."""
-    n, d, x = job["n"], job["d"], job["x"]
-    counts = {k.replace(" ", ""): int(v) for k, v in counts.items()}
-    if not counts or any(len(k) != n for k in counts):
-        raise ValueError(f"expected {n}-bit counts, got keys {list(counts)[:3]}")
-    shots = sum(counts.values())
-    if shots != job["shots"]:
-        print(f"warning: {job['run_id']} returned {shots} of {job['shots']} shots")
-    return {
-        "run_id": job["run_id"], "platform": platform, "device": device,
-        "n": n, "d": d, "x": x, "shots": shots,
-        "success": counts.get(format(x, f"0{n}b"), 0) / shots,
-        "counts_json": json.dumps(counts, sort_keys=True),
-        "n_cp_logical": rotation_count(n, d),
-        "timestamp": now(), "git_commit": git_commit(), **extra,
-    }  # fmt: skip
 
 
 def run_aer(
@@ -196,35 +156,17 @@ def run_sweep(runs: list[dict], out: Path, workers: int) -> None:
                 print(f"  {i}/{len(todo)} in {time.perf_counter() - start:.0f} s", flush=True)
 
 
-def run_jobs(jobs: list[dict], seed: int, out: Path) -> None:
-    """Run the old emulator job list on Aer. Unused in the final study."""
-    done = {(r["run_id"], r["device"]) for r in read_rows(out)}
-    for job in jobs:
-        for device, noise in (("aer-noiseless", None), ("aer-h2like", h2_like_noise())):
-            if (job["run_id"], device) in done:
-                print(f"skip {job['run_id']} on {device}: already done")
-                continue
-            counts, seconds = run_aer(job, seed, noise)
-            row = result_row(job, "local", device, counts, wall_time_s=round(seconds, 3))
-            append_row(out, QBRAID_COLUMNS, row)
-            print(f"{job['run_id']} on {device}: success={row['success']:.3f}")
-
-
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["taskA", "eps", "coherent", "jobs"])
+    ap.add_argument("what", choices=["taskA", "eps", "coherent"])
     ap.add_argument("--engine", choices=["fast", "aer"], default="fast")
     ap.add_argument("--n", type=int, nargs="+", help="only these register sizes")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--config", type=Path, default=ROOT / "config/experiment.yaml")
-    ap.add_argument("--jobs", type=Path, default=ROOT / "config/emulator_jobs.csv")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     args = ap.parse_args(argv)
     cfg = yaml.safe_load(args.config.read_text())
 
-    if args.what == "jobs":
-        run_jobs(load_jobs(args.jobs), cfg["seed"], args.results_dir / "local_jobs.csv")
-        return
     if args.engine == "aer" and args.what != "taskA":
         ap.error("this sweep would take days on Aer; use --engine fast")
     names = {"taskA": "local_taskA", "eps": "local_sweep_eps", "coherent": "local_coherent"}

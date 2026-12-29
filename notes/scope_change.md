@@ -20,7 +20,7 @@
 
 **In the repository**
 
-- The Guppy, AQORA and qBraid code stays, marked as not used in the final study. The main code does not import it (`tests/test_local_only.py`), and its tests are skipped when its packages are missing.
+- The Guppy, AQORA and qBraid code, its tests, job lists and settings are in `legacy/`, marked as not used in the final study. The `aqora` section of `config/experiment.yaml` and 42 packages that only this code needs were removed from the main setup. The main code does not import it (`tests/test_local_only.py`), and its tests are skipped when its packages are missing.
 - `scripts/setup.sh` no longer creates `.env`, because no key is needed.
 - The 4-qubit test on a free qBraid simulator, mentioned in the tracker (task 1.3), was not an H2 run and is not used. Its output is not in this repository.
 

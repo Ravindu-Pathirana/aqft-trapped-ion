@@ -20,12 +20,6 @@ RESULT_COLUMNS = [
     "counts_json", "timestamp", "git_commit",
 ]  # fmt: skip
 
-# Only for the unused emulator job list (src/run_qbraid.py and run_local.py jobs).
-QBRAID_COLUMNS = [
-    "run_id", "platform", "device", "n", "d", "x", "shots", "success", "counts_json",
-    "n_cp_logical", "n_rzz_compiled", "depth_compiled", "wall_time_s", "job_id",
-    "timestamp", "git_commit",
-]  # fmt: skip
 
 
 def make_run_id(**config) -> str:

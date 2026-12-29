@@ -8,8 +8,8 @@ import yaml
 for package in ("guppylang", "selene_sim", "qnexus"):
     pytest.importorskip(package, reason="unused emulator route")
 
-import src.run_emulator as emu
-from src.guppy_circuits import make_task_a
+import legacy.run_emulator as emu
+from legacy.guppy_circuits import make_task_a
 from src.results_schema import read_rows
 
 

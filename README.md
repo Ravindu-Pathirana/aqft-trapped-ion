@@ -71,4 +71,4 @@ The predictions files (`results/dstar_*predictions*.csv`) were committed before 
 | `notes/`, `report/`, `docs/` | Working notes, write-up, proposal and tracker |
 | `scripts/`, `tests/`, `.githooks/` | Setup and checks |
 
-**Not used in the final study,** kept for the record: `src/run_qbraid.py`, `src/run_emulator.py`, `src/guppy_circuits.py`, `scripts/qbraid_check.py`, `config/emulator_jobs.csv` and `config/aqora_jobs.csv`.
+**Not used in the final study:** `legacy/` holds the old emulator code, kept for the record.

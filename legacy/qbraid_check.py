@@ -3,7 +3,7 @@
 NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
 notes/scope_change.md). Kept for the record: do not submit jobs with it.
 
-python scripts/qbraid_check.py
+python legacy/qbraid_check.py
 """
 
 import sys
@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.run_qbraid import NO_ACCESS, get_provider  # noqa: E402
+from legacy.run_qbraid import NO_ACCESS, get_provider  # noqa: E402
 
 WANTED = {
     "quantinuum:quantinuum:sim:h2-1le": "26 qubits, noiseless",
