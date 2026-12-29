@@ -9,6 +9,7 @@ Exact versus approximate quantum Fourier transform (QFT and AQFT) under trapped-
 - **Model:** raising d removes truncation error but adds noisy gates. With a two-qubit error that depends on the gate angle, the model picks the smallest d whose next rotation costs at least as much as it gains.
 - **Slope:** at the H2 offset (b = 0.241), d* grows by 0.516 per doubling of 1/ε (95% interval 0.499 to 0.542). The model says about 0.5, and the PFA-TQFT rule says 1.
 - **Blind test on Tasks B and C:** the prediction was exact in 11 of 12 cells and inside the 95% interval in all 12.
+- **Published rules (Task A, b = 0.241):** floor(log2 n) truncates too much and loses 17 points of fidelity on average. PFA-TQFT truncates too little: it loses 1.9 points and uses 33 more two-qubit gates than d*. See [notes/heuristics.md](notes/heuristics.md).
 
 All numbers and limits are in [notes/m4_angle_results.md](notes/m4_angle_results.md). The data sheet values still have to be verified: see [notes/platform.md](notes/platform.md).
 
@@ -40,6 +41,7 @@ The raw data are in `results/`, so the tables and figures can be rebuilt in a fe
 python src/analysis.py                # d*, crossover and coherent-noise tables and figures
 python src/angle_sweep.py analyse     # slope and jumps under the angle-dependent error (4.4)
 python src/angle_test_bc.py compare   # blind test on Tasks B and C (4.5)
+python src/heuristics.py              # what each published rule costs (5.2)
 ```
 
 To repeat the simulations as well, use a separate clone and move the matching file in `results/` away first. Runs that are already in the file are skipped.
@@ -65,7 +67,7 @@ The predictions files (`results/dstar_*predictions*.csv`) were committed before 
 | `src/run_local.py`, `src/run_local_bc.py` | Runners for Task A, and for Tasks B and C |
 | `src/dstar_rules.py`, `src/dstar_model.py` | The model and the two published rules |
 | `src/angle_sweep.py`, `src/angle_test_bc.py` | Tests of the angle-dependent model |
-| `src/metrics.py`, `src/analysis.py`, `src/task_dependence.py` | Metrics, tables and figures |
+| `src/metrics.py`, `src/analysis.py`, `src/task_dependence.py`, `src/heuristics.py` | Metrics, tables and figures |
 | `src/cost_table.py`, `src/fallback_pytket.py` | Gate counts, compiled offline with pytket |
 | `config/`, `results/`, `figures/` | Settings, raw outputs and plots |
 | `notes/`, `report/`, `docs/` | Working notes, write-up, proposal and tracker |
