@@ -60,4 +60,4 @@ Task A, b = 0.241, eps = 1.22e-3, the simulated value closest to 1.28e-3. d\* is
 - The uniform model was derived after the "A, uniform" sweep was seen, so that group is not an independent test of our model. For the published rules it is a fair test. Predictions for the other groups were committed before the runs.
 - Settings with the same n share inputs, and d\* is picked from the same data, so "lost" is too large by about the shot noise.
 - At n = 4 and 6 the limit d <= n makes PFA-TQFT and the exact QFT equal, and often correct. The Task B and C averages therefore flatter PFA-TQFT.
-- The values b = 0.241 and p2 = 1.28e-3 are still not checked against the data sheet.
+- b = 0.241 and p2 = 1.28e-3 are the H2 emulator defaults of June 2024 (`notes/platform.md`).

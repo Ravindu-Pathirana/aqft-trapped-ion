@@ -11,7 +11,7 @@ Exact versus approximate quantum Fourier transform (QFT and AQFT) under trapped-
 - **Blind test on Tasks B and C:** the prediction was exact in 11 of 12 cells and inside the 95% interval in all 12.
 - **Published rules (Task A, b = 0.241):** floor(log2 n) truncates too much and loses 17 points of fidelity on average. PFA-TQFT truncates too little: it loses 1.9 points and uses 33 more two-qubit gates than d*. See [notes/heuristics.md](notes/heuristics.md).
 
-All numbers and limits are in [notes/m4_angle_results.md](notes/m4_angle_results.md). The data sheet values still have to be verified: see [notes/platform.md](notes/platform.md).
+All numbers and limits are in [notes/m4_angle_results.md](notes/m4_angle_results.md). The H2 values and their source are in [notes/platform.md](notes/platform.md).
 
 ## Setup
 

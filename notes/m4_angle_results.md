@@ -10,7 +10,7 @@ Run on 29 December 2026. All results are local simulations with our own noise mo
 
 ## Model
 
-Gate error of R_k: eps_k = eps (b + 2 (1 - b) 2^-k), with b = przz_b. The degree is the smallest d in 2..n-1 with pi^2 / (c 4^d) <= eps_(d+1), else n. c = 4 for Tasks A and C, 16 for Task B. b = 1 is the earlier uniform model. The data sheet values (b = 0.241, p2 = 1.28e-3) are not yet verified: see `notes/platform.md`.
+Gate error of R_k: eps_k = eps (b + 2 (1 - b) 2^-k), with b = przz_b. The degree is the smallest d in 2..n-1 with pi^2 / (c 4^d) <= eps_(d+1), else n. c = 4 for Tasks A and C, 16 for Task B. b = 1 is the earlier uniform model. The data sheet values (b = 0.241, p2 = 1.28e-3) were checked afterwards: see `notes/platform.md`.
 
 Errors where d* switches from d + 1 to d (`results/eps_jump_table.csv`):
 

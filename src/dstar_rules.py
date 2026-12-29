@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import numpy as np
 
-H2_P2, H2_B = 1.28e-3, 0.241  # p2 and przz_b: to be verified, see notes/platform.md
+H2_P2, H2_B = 1.28e-3, 0.241  # p2 and przz_b, H2 emulator data sheet v1.2 (June 2024)
 ALPHA = 1.0  # every two-qubit error spoils the shot; the fit on Task A gives 0.99-1.02
 
 

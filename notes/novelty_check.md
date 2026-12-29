@@ -22,7 +22,7 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 
 ## What we did not find elsewhere
 
-1. A rule for d* with an angle-dependent gate error, and the change of slope from 1/2 to 1 as b goes to 0. The slope 1/2 at b = 1 is not new (Bogdanov et al.). Our b = 0 run was inconclusive, so call this limit derived, not confirmed.
+1. A rule for d* when the stochastic gate error has a constant part and a part linear in the angle, and the change of slope from 1/2 to 1 as b goes to 0. The slope 1/2 at b = 1 is not new (Bogdanov et al.). Our b = 0 run was inconclusive, so call this limit derived, not confirmed.
 2. The balance of truncation loss against gate error for the adder, c = 16. Claim only the balance: truncating the transforms more than the addition is White et al.'s design.
 3. A test with predictions committed before the runs, on three tasks, against both published heuristics.
 4. The reason PFA-TQFT is too high: its bound is linear in the omitted angle, the average loss is quadratic, and its rule compares an angle with a probability.
@@ -32,6 +32,8 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 ## Must read before submission
 
 **Nam and Bluemel, Phys. Rev. A 92, 042301 (2015).** Nam, Su and Maslov (2020) cite it as "a study of the optimal level of the approximation of the AQFT in the presence of certain errors". That is our question. We found no open copy and read only the abstract. The abstract covers defective gates and the adder. Get it through the university library, or from Nam's thesis (Wesleyan 2016, doi:10.14418/wes01.3.59). If it has a formula for the best bandwidth against error size, change claim 1.
+
+Checked again on 29 December: still no open copy, and the thesis page refuses access. The abstract is about defective gates, and the 2014 paper it follows (PRA 89, 042337) uses static errors in the rotation angles. So claim 1 now names stochastic gate error with a constant and a linear part. That lowers the risk but does not remove it, because the abstract says the method works for any gate defect model.
 
 Nam and Bluemel, Phys. Rev. A 88, 062310 (2013) and "Streamlining Shor's algorithm" (2013) remove small rotations inside Shor's arithmetic. We read only the abstracts, which describe removing gates, not balancing that against gate noise. Check them if the adder claim becomes important.
 
@@ -49,6 +51,10 @@ Read in full on 29 December 2026 (arXiv:2110.00217v2, not the journal version). 
 - **Their Eq. 42** covers n additions and n subtractions. Its first factor keeps falling as l grows, so it does not give our 1/6 in the limit. Do not cite it as the source of our constant.
 - **No optimum under noise.** Sec. V treats random rotation-angle errors "under the assumption of no truncation". Truncation and gate error are never combined to find a best level, and there is no depolarising or angle-dependent gate error.
 - **Result:** c = 16 stays, as a claim about the balance only. d* and all results are unchanged.
+
+## Related-work table
+
+It is in the report section (`report/dstar_model.tex`, Table "Earlier work closest to this model").
 
 ## Do not claim
 
