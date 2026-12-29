@@ -15,7 +15,7 @@ Raising the degree from $d$ to $d+1$ adds the rotations $R_{d+1}$. Each one remo
 \end{equation}
 per added gate. The loss falls as the \emph{square} of the omitted angle.
 
-\paragraph{Gate error.} The error of a native $R_{ZZ}(\theta)$ gate on the H-series falls with its angle. We use the linear form of the Quantinuum noise model \citep{QuantinuumNoise}. A controlled rotation $R_k$ has $|\theta|/\pi = 2^{-k}$, so its error is
+\paragraph{Gate error.} The error of a native $R_{ZZ}(\theta)$ gate on the H-series falls with its angle. We use the linear form of the Quantinuum noise model \citep{QuantinuumNoise,H2DataSheet}. A controlled rotation $R_k$ has $|\theta|/\pi = 2^{-k}$, so its error is
 \begin{equation}
   \varepsilon_k = \varepsilon\left[\,b + 2(1-b)\,2^{-k}\right],
   \label{eq:gate-error}
@@ -103,7 +103,7 @@ One closely related paper \citep{Nam2015}, cited by \citet{Nam2020} for the opti
 
 \begin{itemize}
   \item The simulation uses the same error law as the model. The tests check the model's approximations, not whether H2 behaves this way. Memory, crosstalk, leakage and coherent errors are left out.
-  \item The values $b=0.241$ and $\varepsilon=1.28\times10^{-3}$ have not been checked against the data sheet. Quantinuum defines this parameter as a fault probability, whereas we used it as an average infidelity. Converting it gives $\varepsilon\approx1.02\times10^{-3}$, which leaves every predicted $d^*$ for $n=4$ to $20$ unchanged. % TODO: verify both values.
+  \item The values $b=0.241$ and $\varepsilon=1.28\times10^{-3}$ are the H2 emulator defaults \citep{H2DataSheet}: przz\_a $=1.518$, przz\_b $=0.241$, przz\_power $=1$ and $p_2=1.28\times10^{-3}$. The slope $1.518$ equals $2(1-b)$ in Eq.~\eqref{eq:gate-error}. Randomized benchmarking of the H2 gate gives a similar angle-independent part, about $0.24$ of the error at $\theta=\pi/2$ \citep{Moses2023}. Quantinuum defines $p_2$ as a fault probability, whereas we used it as an average infidelity. Converting it gives $\varepsilon\approx1.02\times10^{-3}$, which leaves every predicted $d^*$ for $n=4$ to $20$ unchanged.
   \item The rule has no $n$, but the fitted $c_n$ is about 0.25 with wide intervals, and the model's own curves give 0.23 to 0.29 for $b>0$. A weak dependence on $n$ is not excluded.
   \item Tasks B and C were tested only up to $n=8$ and $n=10$. At the smallest sizes the cap $d\le n$ makes some settings easy. The blind test was not fully blind, because $d^*$ under uniform noise was already known at similar errors.
 \end{itemize}
