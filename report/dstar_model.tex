@@ -89,21 +89,43 @@ The case $b=0$ did not confirm the prediction: the interval excludes a slope of 
 
 \subsection{Relation to earlier work}
 
-Several parts of this model were known. \citet{Barenco1996} showed that decoherence gives the AQFT an optimal degree below $n$. \citet{Nam2013} derived the noiseless loss of a banded QFT; their large-$n$ exponent, $\pi^2/(12\ln2)\cdot4^{-b'}$ with bandwidth $b'=d-1$, is the loss behind Eq.~\eqref{eq:gain}. They also remarked that under noise a larger bandwidth may not help. \citet{Bogdanov2022} gave an explicit optimal depth for random phase errors of size $e$, $k_0=\log_2(2\pi/e)$, where the smallest kept angle equals the noise, and checked it by simulation at two settings. The error probability of such a gate grows as $e^2$, so their rule already implies a slope of $1/2$ against error probability. PFA-TQFT has the same form but puts the error probability in place of $e$. \citet{Agrawal2025} found that the best banding order of a noisy QFT adder saturates with register size, although they band the addition step, which we keep exact. \citet{White2023} derived the average noiseless loss of a Draper adder with its transforms and additions truncated to the same level, which in our notation is $\pi^2/(2\cdot4^d)$ per qubit. They then restored finer rotations in the addition only, and showed that the transforms can be much coarser than the addition. Our adder, with truncated transforms and an exact addition, is the limiting case of that design. They treat random rotation errors separately, for the untruncated adder, and do not balance the two. \citet{Escofet2026a,Escofet2026b} drop a rotation when omitting it costs less fidelity than the routing it needs. If the cost of one native gate is used in place of routing, their per-gate bound reduces to Eq.~\eqref{eq:dstar} with $c=4$ for small angles. On a trapped-ion processor, \citet{Yale2024} dropped two-qubit gates below a fixed angle, because a small rotation can cost more than it contributes; they did not derive the best threshold.
+\begin{table*}[t]
+  \caption{Earlier work closest to this model, and what this section adds.}
+  \label{tab:related}
+  \centering
+  \small
+  \begin{tabular}{p{0.2\textwidth}p{0.37\textwidth}p{0.35\textwidth}}
+    \toprule
+    Work & What it gives & Difference here \\
+    \midrule
+    \citet{Barenco1996} & Decoherence gives the AQFT an optimal degree below $n$ & A formula for $d^*$ against gate error \\
+    \citet{Nam2013} & Noiseless loss of a banded QFT, the source of Eq.~\eqref{eq:gain} & Loss balanced against gate error \\
+    \citet{Bogdanov2022} & Optimal depth $\log_2(2\pi/e)$ for random phase errors of size $e$ & Gate error that depends on the angle; three tasks \\
+    \citet{White2023} & Noiseless loss of a truncated adder; transforms coarser than the addition & Best degree under gate error ($c=16$) \\
+    \citet{Agrawal2025} & Best banding order of a noisy adder, found numerically & A formula; the transforms are truncated, not the addition \\
+    \citet{Basili2025} & $d\approx\log_2 n$, from noisy simulations of arithmetic & Dependence on the gate error \\
+    PFA-TQFT \citep{PFA2026} & $d^*=\lfloor\log_2(2\pi/\varepsilon)\rfloor$, from an error bound & Average loss in place of a bound; slope $1/2$, not $1$ \\
+    \citet{Escofet2026a,Escofet2026b} & General rule: drop a gate that costs more than omitting it & Applied to the QFT degree, with native gate error \\
+    \citet{Yale2024} & Small rotations dropped on a trapped-ion device, at a fixed angle & The threshold follows from the gate error \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Several parts of this model were known (Table~\ref{tab:related}). \citet{Barenco1996} showed that decoherence gives the AQFT an optimal degree below $n$. \citet{Nam2013} derived the noiseless loss of a banded QFT; their large-$n$ exponent, $\pi^2/(12\ln2)\cdot4^{-b'}$ with bandwidth $b'=d-1$, is the loss behind Eq.~\eqref{eq:gain}. They also remarked that under noise a larger bandwidth may not help. \citet{Bogdanov2022} gave an explicit optimal depth for random phase errors of size $e$, $k_0=\log_2(2\pi/e)$, where the smallest kept angle equals the noise, and checked it by simulation at two settings. The error probability of such a gate grows as $e^2$, so their rule already implies a slope of $1/2$ against error probability. PFA-TQFT has the same form but puts the error probability in place of $e$. \citet{Agrawal2025} found that the best banding order of a noisy QFT adder saturates with register size, although they band the addition step, which we keep exact. \citet{White2023} derived the average noiseless loss of a Draper adder with its transforms and additions truncated to the same level, which in our notation is $\pi^2/(2\cdot4^d)$ per qubit. They then restored finer rotations in the addition only, and showed that the transforms can be much coarser than the addition. Our adder, with truncated transforms and an exact addition, is the limiting case of that design. They treat random rotation errors separately, for the untruncated adder, and do not balance the two. \citet{Escofet2026a,Escofet2026b} drop a rotation when omitting it costs less fidelity than the routing it needs. If the cost of one native gate is used in place of routing, their per-gate bound reduces to Eq.~\eqref{eq:dstar} with $c=4$ for small angles. On a trapped-ion processor, \citet{Yale2024} dropped two-qubit gates below a fixed angle, because a small rotation can cost more than it contributes; they did not derive the best threshold.
 
 We therefore do not claim the balance argument, the quadratic loss or the slope of $1/2$ for uniform error as new. To our knowledge, the following are:
 \begin{enumerate}
-  \item an explicit rule for $d^*$ with an angle-dependent gate error, including the change of slope from $1/2$ to $1$ as $b$ goes to zero (the $b=0$ limit is derived, not confirmed);
+  \item an explicit rule for $d^*$ when the stochastic gate error has a constant part and a part linear in the angle, as on the H-series, including the change of slope from $1/2$ to $1$ as $b$ goes to zero (the $b=0$ limit is derived, not confirmed);
   \item the balance between truncation loss and gate error for that adder, which gives $c=16$ (the adder design itself is not new);
   \item a test with predictions fixed in advance, on three tasks, which separates this rule from the two published heuristics.
 \end{enumerate}
-One closely related paper \citep{Nam2015}, cited by \citet{Nam2020} for the optimal level of approximation under certain errors, was available to us only as an abstract. % TODO before submission: read it, then confirm or change claim 1 and remove this sentence.
+\citet{Nam2014,Nam2015} studied the QFT, and in the second paper also the adder, with defective rotation gates. \citet{Nam2020} cite the second paper for the optimal level of approximation under certain errors. We could read only its abstract, so the first claim is limited to stochastic gate error of the form in Eq.~\eqref{eq:gate-error}. % TODO before submission: read Nam2015 in full, then confirm or change claim 1.
 
 \subsection{Limits}
 
 \begin{itemize}
   \item The simulation uses the same error law as the model. The tests check the model's approximations, not whether H2 behaves this way. Memory, crosstalk, leakage and coherent errors are left out.
-  \item The values $b=0.241$ and $\varepsilon=1.28\times10^{-3}$ are the H2 emulator defaults \citep{H2DataSheet}: przz\_a $=1.518$, przz\_b $=0.241$, przz\_power $=1$ and $p_2=1.28\times10^{-3}$. The slope $1.518$ equals $2(1-b)$ in Eq.~\eqref{eq:gate-error}. Randomized benchmarking of the H2 gate gives a similar angle-independent part, about $0.24$ of the error at $\theta=\pi/2$ \citep{Moses2023}. Quantinuum defines $p_2$ as a fault probability, whereas we used it as an average infidelity. Converting it gives $\varepsilon\approx1.02\times10^{-3}$, which leaves every predicted $d^*$ for $n=4$ to $20$ unchanged.
+  \item The values $b=0.241$ and $\varepsilon=1.28\times10^{-3}$ are the H2 emulator defaults \citep{H2DataSheet}: przz\_a $=1.518$, przz\_b $=0.241$, przz\_power $=1$ and $p_2=1.28\times10^{-3}$. The slope $1.518$ equals $2(1-b)$ in Eq.~\eqref{eq:gate-error}. Randomized benchmarking of the H2 gate gives a similar angle-independent part, about $0.24$ of the error at $\theta=\pi/2$ \citep{Moses2023}. In the emulator, the part of $p_2$ caused by spontaneous emission does not fall with the angle; we did not model it separately. If it were as large as $0.48\,p_2$, the emission ratio listed in the data sheet, the predicted $d^*$ would be one lower for $n\ge8$. The benchmarking fit measures the total error and does not suggest so large a constant part. Quantinuum defines $p_2$ as a fault probability, whereas we used it as an average infidelity. Converting it gives $\varepsilon\approx1.02\times10^{-3}$, which leaves every predicted $d^*$ for $n=4$ to $20$ unchanged.
   \item The rule has no $n$, but the fitted $c_n$ is about 0.25 with wide intervals, and the model's own curves give 0.23 to 0.29 for $b>0$. A weak dependence on $n$ is not excluded.
   \item Tasks B and C were tested only up to $n=8$ and $n=10$. At the smallest sizes the cap $d\le n$ makes some settings easy. The blind test was not fully blind, because $d^*$ under uniform noise was already known at similar errors.
 \end{itemize}
