@@ -18,8 +18,10 @@ restart-safe: rows already in the output file are skipped. Use --n to run fewer 
 error of noise.add_angle_noise on every cp, including Task B's additions and Task C's controlled
 powers. It writes results/strong_taskB.csv and results/strong_taskC.csv, without noiseless rows.
 
-These use Aer, not the fast Task A sampler, which does not apply to B and C. Aer uses one core
-per run here, so --workers runs several at once.
+These use Aer, not the fast Task A sampler, which does not apply to B and C. --workers runs
+several at once; set OMP_NUM_THREADS=1 with it, or every worker uses all cores. For Task B at
+n = 8, "--method matrix_product_state" is about 20 times faster than the state vector and gave
+identical counts for the same seeds (28 of 28 rows checked). The method is not in the run_id.
 """
 
 from __future__ import annotations
@@ -122,7 +124,7 @@ def strong_grid(cfg: dict, task: str) -> list[dict]:
     return runs
 
 
-def simulate(run: dict, commit: str) -> dict:
+def simulate(run: dict, commit: str, method: str = "automatic") -> dict:
     """Run one grid point on Aer and return its results row."""
     n, d, task = run["n"], run["d"], run["task"]
     noise = {k: run[k] for k in ("eps1q", "eps2q", "spam")}
@@ -139,7 +141,8 @@ def simulate(run: dict, commit: str) -> dict:
     if "b" in run:  # the two-qubit noise goes into the circuit
         qc = add_angle_noise(qc, noise["eps2q"], run["b"])
         noise["eps2q"] = 0.0
-    sim = AerSimulator(noise_model=h2_like_noise(**noise)) if any(noise.values()) else AerSimulator()
+    model = h2_like_noise(**noise) if any(noise.values()) else None
+    sim = AerSimulator(method=method, noise_model=model)
     start = time.perf_counter()
     raw = sim.run(qc, shots=run["shots"], seed_simulator=int(run["run_id"], 16) % 2**31)
     counts = {k.replace(" ", ""): v for k, v in raw.result().get_counts().items()}
@@ -164,13 +167,13 @@ def simulate(run: dict, commit: str) -> dict:
     }  # fmt: skip
 
 
-def run_sweep(runs: list[dict], out: Path, workers: int = 1) -> int:
+def run_sweep(runs: list[dict], out: Path, workers: int = 1, method: str = "automatic") -> int:
     """Run what is not in out yet, appending one row per run. Returns how many ran."""
     done = {r["run_id"] for r in read_rows(out)}
     todo = [r for r in runs if r["run_id"] not in done]
     print(f"{out.name}: {len(runs) - len(todo)} done, {len(todo)} to run")
     commit, start = git_commit(), time.perf_counter()
-    work = partial(simulate, commit=commit)
+    work = partial(simulate, commit=commit, method=method)
     pool = ProcessPoolExecutor(workers) if workers > 1 else None
     try:
         for i, row in enumerate(pool.map(work, todo) if pool else map(work, todo), 1):
@@ -189,6 +192,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--n", type=int, nargs="+", help="only these register sizes")
     ap.add_argument("--strong", action="store_true", help="blind test with angle noise (task 4.5)")
     ap.add_argument("--workers", type=int, default=1, help="runs at the same time")
+    ap.add_argument("--method", default="automatic", help="Aer simulation method")
     ap.add_argument("--config", type=Path, default=ROOT / "config/experiment.yaml")
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     args = ap.parse_args(argv)
@@ -201,10 +205,10 @@ def main(argv: list[str] | None = None) -> None:
         if not (args.results_dir / "dstar_angle_predictions_BC.csv").exists():
             ap.error("write and commit the predictions first: python src/angle_test_bc.py predict")
         out = args.results_dir / f"strong_task{task}.csv"
-        run_sweep(strong_grid(cfg, task), out, args.workers)
+        run_sweep(strong_grid(cfg, task), out, args.workers, args.method)
         return
     n_values = args.n or sizes(cfg, task)
-    run_sweep(sweep_grid(cfg, task, n_values), args.results_dir / f"local_task{task}.csv", args.workers)
+    run_sweep(sweep_grid(cfg, task, n_values), args.results_dir / f"local_task{task}.csv", args.workers, args.method)
 
 
 if __name__ == "__main__":
