@@ -11,6 +11,8 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 | Part of our model | Earlier work | How close |
 |---|---|---|
 | Noise gives the AQFT an optimal degree | Barenco et al. 1996; Basili et al. 2025 | Same idea, no formula for d*(eps) |
+| Explicit optimal depth from the noise level | Bogdanov et al. 2022, arXiv:2201.03068, Sec. 4 | **Close.** k0 = log2(2 pi / e), with e the size of a random phase error, checked at e = 0.05 (n = 12) and e = 0.01 (n = 15). Error probability goes as e^2, so this already gives slope 1/2 for uniform error. No angle dependence, no task comparison, no intervals |
+| Drop small rotations on trapped ions because they cost more than they give | Yale et al., arXiv:2411.01094 | Fixed threshold of 0.10 rad on random circuits. They say how to choose it needs more study. Only the relevant sections read |
 | Truncation loss falls as 4^-d | Nam and Bluemel 2013, Eq. 96: pi^2/(12 ln 2) 4^-b per qubit | **Identical.** Their bandwidth is b = d - 1, so the loss is pi^2/3 4^-d per qubit, and one more degree recovers pi^2/4 4^-d, our term |
 | Truncation can lose to gate noise | Nam and Bluemel 2013, Sec. VII | A remark, not worked out |
 | Drop a rotation if omitting it costs less than running it | Escofet et al., arXiv:2601.13322 and 2610.00669 | **Reduces to our rule.** They compare cos^2(theta/2) with routing cost. With the cost of one native gate instead, the bound gives the same d* as `d_model_angle` in over 99.9% of 4000 errors from 1e-5 to 3e-2, for each of b = 1, 0.241, 0.05, 0 (n = 24) |
@@ -20,7 +22,7 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 
 ## What we did not find elsewhere
 
-1. A rule for d* with an angle-dependent gate error, and the change of slope from 1/2 to 1 as b goes to 0. Our b = 0 run was inconclusive, so call this limit derived, not confirmed.
+1. A rule for d* with an angle-dependent gate error, and the change of slope from 1/2 to 1 as b goes to 0. The slope 1/2 at b = 1 is not new (Bogdanov et al.). Our b = 0 run was inconclusive, so call this limit derived, not confirmed.
 2. The balance of truncation loss against gate error for the adder, c = 16. Claim only the balance: truncating the transforms more than the addition is White et al.'s design.
 3. A test with predictions committed before the runs, on three tasks, against both published heuristics.
 4. The reason PFA-TQFT is too high: its bound is linear in the omitted angle, the average loss is quadratic, and its rule compares an angle with a probability.
@@ -50,6 +52,6 @@ Read in full on 29 December 2026 (arXiv:2110.00217v2, not the journal version). 
 
 ## Do not claim
 
-- That we discovered the trade-off, the quadratic loss, or that the optimum hardly depends on n.
+- That we discovered the trade-off, the quadratic loss, the slope 1/2 for uniform error, or that the optimum hardly depends on n.
 - That d* does not depend on n: the fit allows a weak dependence.
 - Anything about H2 hardware or its emulator.
