@@ -1,5 +1,8 @@
 """List the qBraid devices on this account, with prices. Read-only, submits nothing.
 
+NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
+notes/scope_change.md). Kept for the record: do not submit jobs with it.
+
 python scripts/qbraid_check.py
 """
 

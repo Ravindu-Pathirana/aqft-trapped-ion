@@ -1,5 +1,8 @@
 """Task A in Guppy, for emulators that accept HUGR programs.
 
+NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
+notes/scope_change.md). Kept for the record: do not submit jobs with it.
+
 Same convention as src.circuits: R_k is kept for k <= d, and there are no final
 swaps. The whole of Task A is one program, because Guppy programs include their own
 measurement.

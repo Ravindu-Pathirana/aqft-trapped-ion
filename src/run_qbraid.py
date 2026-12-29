@@ -1,5 +1,8 @@
 """Run Task A (Qiskit circuits) on emulators through qBraid.
 
+NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
+notes/scope_change.md). Kept for the record: do not submit jobs with it.
+
     python src/run_qbraid.py --dry-run         run the jobs on local Aer, contact nothing
     python src/run_qbraid.py                   submit new jobs (asks first), wait, save
     python src/run_qbraid.py --fetch           save finished jobs, submit nothing

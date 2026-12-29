@@ -87,3 +87,11 @@ def test_sweep_is_complete_reproducible_and_restart_safe(tmp_path):
 
     run("eps", "a")
     assert len(read_rows(tmp_path / "a" / "local_sweep_eps.csv")) == 3 * 16 * 15
+
+
+def test_h2_like_noise_applies_to_every_cp():
+    job = {"n": 8, "d": 8, "x": 5, "shots": 20000}
+    counts, _ = rl.run_aer(job, 2026, h2_like_noise())
+    # 28 cp at 1e-3 and 8 readouts at 1e-3, plus tiny single-qubit terms. Some errors
+    # leave the answer unchanged, so this bounds the success from both sides.
+    assert 0.955 < counts["00000101"] / 20000 < 0.99

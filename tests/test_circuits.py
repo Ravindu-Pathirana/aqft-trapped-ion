@@ -4,7 +4,6 @@ from qiskit.quantum_info import Operator, Statevector, average_gate_fidelity
 
 from src.circuits import aqft_qiskit, rotation_count
 from src.fallback_pytket import aqft_tket
-from src.guppy_circuits import guppy_counts, make_task_a
 from src.tasks import task_a, task_a_ideal_success
 
 
@@ -41,6 +40,11 @@ def test_rotation_count():
     ],
 )
 def test_guppy_matches_qiskit(n, x, d):
+    """Unused emulator route: skipped if the Guppy packages are not installed."""
+    pytest.importorskip("guppylang")
+    pytest.importorskip("selene_sim")
+    from src.guppy_circuits import guppy_counts, make_task_a
+
     shots = 2000
     res = make_task_a(n, d, x).emulator(n_qubits=n).with_shots(shots).with_seed(2026).run()
     counts = guppy_counts(res, n)
@@ -72,6 +76,9 @@ def test_exact_task_a_always_returns_x(n, x):
 
 
 def test_guppy_counts_rejects_other_result_types():
+    pytest.importorskip("guppylang")
+    from src.guppy_circuits import guppy_counts
+
     with pytest.raises(TypeError):
         guppy_counts({"0101": 10}, 4)
 

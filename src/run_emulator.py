@@ -1,5 +1,8 @@
 """Run Task A (Guppy) on the AQORA emulator, or locally on Selene with --dry-run.
 
+NOT USED IN THE FINAL STUDY. The emulator route was dropped on 27 December 2026 (see
+notes/scope_change.md). Kept for the record: do not submit jobs with it.
+
     python src/run_emulator.py --dry-run         local, noiseless, uses no quota
     python src/run_emulator.py                   submit pending runs, wait, fetch
     python src/run_emulator.py --no-wait         submit and fetch what is ready
