@@ -16,7 +16,7 @@
 | 4.3 | Angle-dependent model and noise | done |
 | 4.4 | Slope and threshold tests for b = 1, 0.241, 0.05, 0 | done; b = 0 inconclusive |
 | 4.5 | Blind test on Tasks B and C | done, all criteria passed |
-| 4.6 | Novelty check and report section | open |
+| 4.6 | Novelty check (`notes/novelty_check.md`) and report section (`report/dstar_model.tex`) | drafted; one paper still to read |
 
 **In the repository**
 

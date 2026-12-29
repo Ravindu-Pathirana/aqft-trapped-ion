@@ -17,5 +17,6 @@ Values used in `src/dstar_rules.py`: przz_b = 0.241, p2 = 1.28e-3, and przz_a = 
 ## TODO: verify before the report
 
 - [ ] Check przz_a, przz_b, przz_power and p2 against the data sheet, and write down its title, version and date here. The values above were given to us in the task description and have not been checked against the source.
-- [ ] Check that przz_a = 2 (1 - przz_b) holds for the published values. We assume it.
-- [ ] Check what p2 measures. We treat it as an average gate infidelity r and use a depolarizing parameter 4r/3. If p2 is the probability of a Pauli fault, r is 4/5 of it, and every eps here shifts by that factor.
+- [x] przz_a = 2 (1 - przz_b): the page says the formula is normalised so that theta = pi/2 gives p2. With przz_power = 1 that is this relation. The page gives no numbers, so the values themselves are still unchecked.
+- [x] What p2 measures: the public documentation calls it a **fault probability**, the "probability of a fault occurring during a 2-qubit gate" ([noise model page](https://docs.quantinuum.com/systems/user_guide/emulator_user_guide/noise_model.html), read 29 December 2026). Our code treats eps as an average gate infidelity r. For Pauli faults r = 4/5 of p2, so p2 = 1.28e-3 is r = 1.02e-3, and our runs at eps = 1.28e-3 have about 25% more noise than that. The predicted d* at n = 4 to 20 is the same for both values, for Tasks A, B and C. No result was changed.
+- [ ] Check the sign of the angle. The same page gives separate constants for the two signs (przz_a, przz_b and przz_c, przz_d). We use one pair for both.
