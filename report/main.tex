@@ -1,0 +1,314 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{enumitem}
+\usepackage{array}
+
+% Formatting
+\setstretch{1.15}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{6pt}
+
+\usepackage{titlesec}
+
+\titleformat{\section}
+{\fontsize{16}{18}\bfseries}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\fontsize{14}{16}\bfseries}
+{\thesubsection}{1em}{}
+
+\setlength{\intextsep}{6pt} % less empty space around figures and tables
+\graphicspath{{./}{../figures/}}
+
+\begin{document}
+
+% Build: cd report && latexmk -pdf main.tex
+% Figures: python report/make_figures.py. Numbers: results/ and notes/m4_angle_results.md.
+
+% ================= TITLE PAGE =================
+
+\begin{titlepage}
+\begin{center}
+
+\vspace*{1cm}
+
+{\Large \textbf{When Does Truncation Pay Off?\\[0.2cm] Approximate versus Exact Quantum Fourier Transform\\[0.2cm] under Trapped-Ion Noise}}\\[1.5cm]
+
+\includegraphics[width=4cm]{university_logo.png}\\[2cm]
+
+{\large \textbf{Student Name(s)}}\\[0.3cm]
+% TODO: fill in the registration numbers and the date, and check the names.
+Ravindu Pathirana and [Registration Number]\\
+Himaya Kannangara and [Registration Number]\\[0.8cm]
+
+Centre for Mathematical Modelling\\
+Department of Mathematics\\
+University of Colombo\\[1cm]
+
+Submitted as part of the requirements for the\\
+Certificate Course in Quantum Computing\\[1.5cm]
+
+\textbf{Submission Date:} [DD Month YYYY]
+
+\vfill
+
+\end{center}
+\end{titlepage}
+
+
+% ================= ABSTRACT =================
+
+\section*{Abstract}
+
+The quantum Fourier transform (QFT) uses many controlled rotations with very small angles. On a noisy computer, each of these gates can add more error than it removes. The approximate QFT (AQFT) keeps only the rotations up to a degree $d$, but published rules disagree on the best degree $d^*$. We studied this question for trapped-ion noise. Using Qiskit Aer and our own fast sampler, we simulated three tasks locally: a known-answer transform (up to 20 qubits), a quantum adder and phase estimation. The error rates follow the published data sheet of the Quantinuum H2 emulator, but nothing was run on H2 or its emulator. We derived a simple rule that keeps a rotation only while it removes more error than it adds, with a gate error that depends on the rotation angle. In a blind test on the adder and phase estimation, with predictions saved before the runs, the rule gave the simulated $d^*$ in 11 of 12 settings. The two published rules gave it in 4 and 0. At an error close to that of H2 and 20 qubits, the best degree is 7. It needs 99 controlled rotations instead of 190 and is 2.3 points more accurate than the exact QFT. The best degree is set mainly by the gate error, and only weakly by the number of qubits.
+
+% ================= INTRODUCTION =================
+
+\section{Introduction}
+
+The QFT is a central part of Shor's algorithm, phase estimation and quantum arithmetic. On $n$ qubits it needs $n(n-1)/2$ controlled rotations $R_k$ with angles $2\pi/2^k$. The angle halves at each step, so most of these gates change the state very little. On real hardware, however, every gate adds some error. The AQFT drops the smallest rotations, so it has fewer gates but is no longer exact. If the dropped gates would have added more error than they removed, the approximate circuit gives the better answer.
+
+This idea is not new \cite{barenco}. What is not settled is \emph{how many} rotations to keep. A study of quantum arithmetic suggests $d\approx\log_2 n$ \cite{basili}. A recent study of phase estimation, called PFA-TQFT, gives $d^*=\lfloor\log_2(2\pi/\varepsilon)\rfloor$, where $\varepsilon$ is the two-qubit gate error \cite{pfa}. For $n=20$ and $\varepsilon=10^{-3}$ the first rule gives 4 and the second gives 12. The first ignores the noise and the second ignores the size of the register, so they cannot both be right in general.
+
+Our objectives were to find $d^*$ by simulation under trapped-ion noise, to explain it with a simple formula, and to test that formula fairly against the two published rules. The main contributions are:
+\begin{enumerate}[nosep]
+    \item a rule for $d^*$ when the gate error has a constant part and a part that grows with the rotation angle, as in the H2 noise model;
+    \item the same balance for a quantum adder with truncated transforms, where the best degree is about one lower;
+    \item a test on three tasks against both published rules, with predictions saved before the deciding runs.
+\end{enumerate}
+
+% ================= BACKGROUND AND RELATED WORK =================
+
+\section{Background and Related Work}
+
+\textbf{The AQFT.} $\mathrm{AQFT}_d$ keeps only the rotations $R_k$ with $k\le d$, so $d=n$ is the exact QFT (Figure~\ref{fig:circuit}). It has $(d-1)(2n-d)/2$ controlled rotations. This number grows linearly with $n$ when $d$ is fixed, and quadratically for the exact QFT.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.68\textwidth]{report_circuit.pdf}
+    \caption{The QFT on five qubits. $\mathrm{AQFT}_3$ keeps the solid gates and drops the dashed ones. The final swaps are left out, and the output bits are reordered afterwards.}
+    \label{fig:circuit}
+\end{figure}
+
+\textbf{Earlier work.} Barenco et al.\ \cite{barenco} showed that decoherence gives the AQFT a best degree below $n$. Nam and Bl\"umel \cite{nam2013} derived the accuracy lost by truncation without noise, which falls as $4^{-d}$. Bogdanov et al.\ \cite{bogdanov} gave a best depth of $\log_2(2\pi/e)$ for random phase errors of size $e$. White et al.\ \cite{white} studied a truncated adder and showed that its transforms can be much coarser than its addition step, but did not balance this against gate error. Agrawal et al.\ \cite{agrawal} found the best truncation of a noisy adder numerically. Escofet et al.\ \cite{escofet} proposed a general rule: drop a gate if leaving it out costs less than running it.
+
+\textbf{The gap.} We found no earlier formula for the best QFT degree when small rotations have a smaller error than large ones, as on trapped-ion machines, and no fair comparison of the two published rules under the same noise. A close paper \cite{nam2015} studies defective gates in the QFT and the adder. We read only its abstract, so our novelty claims are ``to our knowledge''.
+
+% ================= METHODOLOGY =================
+
+\section{Experimental Setup and Methodology}
+
+We worked in three steps, described below. Everything ran on our own computers with Python 3.12, Qiskit 2.6.3 and Qiskit Aer 0.18.4.\footnote{Our code, data and predictions: \url{https://github.com/Ravindu-Pathirana/aqft-trapped-ion}. Task A follows the QED-C benchmark suite (arXiv:2110.03137) and Task B is Draper's adder (arXiv:quant-ph/0008033).}
+
+\subsection{Step 1: Circuits and test tasks}
+
+We wrote one function that builds the AQFT for any $n$ and $d$. For $n\le10$ we checked it against the NumPy Fourier transform. We then used it in three tasks whose correct output is known:
+\begin{itemize}[nosep]
+    \item \textbf{Task A, known answer} ($n$ qubits). Prepare the Fourier state of a random number $x$ with one-qubit gates, then apply the inverse AQFT. The output should be $x$.
+    \item \textbf{Task B, adder} ($2n$ qubits). Apply the AQFT to $y$, add $x$ with controlled rotations, and apply the inverse AQFT. The output should be $x+y$ (modulo $2^n$).
+    \item \textbf{Task C, phase estimation} ($n+1$ qubits). Estimate a random phase; the last step is the inverse AQFT.
+\end{itemize}
+Only the AQFT parts are truncated. Tasks A and B are scored by the share of correct shots, rescaled in the uniform and over-rotation runs so that random output scores 0. Task C is scored by the total variation distance from the ideal output (0 is perfect). One ``point'' is 0.01 of a score.
+
+\subsection{Step 2: Noise and simulation runs}
+
+After each gate we add a random (depolarising) error, and each measured bit can flip with a small readout error. One-qubit gates have error $3\times10^{-5}$ and $R_Z$ rotations are free. Each controlled rotation $R_k$ counts as one native two-qubit gate with error
+\begin{equation}
+    \varepsilon_k = \varepsilon\left[\,b + 2(1-b)\,2^{-k}\right].
+    \label{eq:noise}
+\end{equation}
+Here $b$ is the part of the error that does not shrink with the angle. With $b=1$ every gate has the same error (the \emph{uniform} model). The H2 data sheet \cite{h2} gives $b=0.241$ and $\varepsilon=1.28\times10^{-3}$.
+
+Every run in Table~\ref{tab:runs} followed the same procedure: (i) draw random inputs with a fixed seed; (ii) simulate every degree from 2 to $n$ on the same inputs; (iii) average the score over the inputs; (iv) take the degree with the best average as $d^*$. Ranges in square brackets are 95\% intervals from 1,000 bootstrap resamples. Tasks B and C ran on Aer. For Task A we wrote a faster sampler that follows one phase per qubit, not $2^n$ amplitudes. It agreed with Aer in 630 runs up to $n=16$.
+
+\begin{table}[H]
+\centering
+\caption{Simulation runs. The last column is inputs $\times$ shots for each setting}
+\label{tab:runs}
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabular}{|l|l|l|l|l|}
+\hline
+\textbf{Run} & \textbf{Task and $n$} & \textbf{Two-qubit error $\varepsilon$} & \textbf{Readout error} & \textbf{Samples} \\
+\hline
+Uniform sweep & A: 4--20 & 5 values, $10^{-4}$ to $10^{-2}$ & 0, $10^{-3}$, $10^{-2}$ & $20\times100{,}000$ \\
+\hline
+Over-rotation & A: 4--20 & $10^{-3}$, $10^{-2}$ & $10^{-3}$ & $20\times100{,}000$ \\
+\hline
+First B, C runs & B: 4--10, C: 4--12 & $10^{-3}$, $10^{-2}$ ($b=1$) & $10^{-3}$ & $5\times1{,}000$ \\
+\hline
+Angle sweep & A: 12, 16, 20 & 14 to 26 values for each $b$ & 0 & $20\times100{,}000$ \\
+\hline
+Blind test & B: 4, 6, 8, C: 6, 8, 10 & $1.28\times10^{-3}$, $10^{-2}$ & $10^{-3}$ & $20\times10{,}000$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Step 3: The rule and its tests}
+
+Raising the degree from $d$ to $d+1$ adds the gates $R_{d+1}$. In Task A, each one recovers on average $\pi^2/(4\cdot4^d)$ of success probability, but adds an error $\varepsilon_{d+1}$. Both apply to the same $n-d$ gates, so $n$ cancels. We stop when the next gate costs at least what it gives back:
+\begin{equation}
+    d^* = \min\left\{\, d\ge2 \;:\; \frac{\pi^2}{c\,4^{d}} \le \varepsilon_{d+1} \right\}, \qquad d^*\le n .
+    \label{eq:rule}
+\end{equation}
+We use $c=4$ for Tasks A and C. The adder has two transforms, which doubles the noise cost, and their truncation errors partly cancel, which halves the gain, so $c=16$.
+
+We tested the rule in two ways. The \emph{angle sweep} ($b=1$, 0.241, 0.05 and 0) checks how fast $d^*$ grows. For small errors, the rule says that $d^*$ rises by $1/2$ each time $\varepsilon$ is halved if $b>0$, and by 1 if $b=0$. PFA-TQFT always predicts 1. The \emph{blind test} ($b=0.241$) checks $d^*$ itself on Tasks B and C. We saved the predictions for both in our repository before the runs. The first B and C runs came before any prediction for them, so they are only a consistency check.
+
+% ================= RESULTS AND ANALYSIS =================
+
+\section{Results and Analysis}
+
+\subsection{When truncation helps}
+
+Figure~\ref{fig:dstar}(a) shows the accuracy of Task A at a uniform error of $10^{-3}$. It rises quickly with $d$, peaks at $d=6$ and then falls slowly, because the extra gates bring noise but almost no benefit. The peak stays at 6 for every size from $n=8$ to 20, but the gain over the exact QFT grows with size: 0.2 points at $n=8$ and 8.0 [7.8, 8.2] at $n=20$. At an error of $10^{-2}$ and $n=20$ the gain is 31.7 [31.0, 33.5] points. For $n\ge12$, truncation won at every error we tested, down to $10^{-4}$. For $n=4$ we found no clear gain at any error.
+
+Truncation also saves gates. After compiling for H2 at $n=20$, degree 6 needs 85 two-qubit gates and the exact QFT needs 196. The two-qubit depth hardly changes (37 to 43).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_dstar.pdf}
+    \caption{Task A. (a) Accuracy against degree, with readout error $10^{-3}$; dots mark the best degree and the last point of each line is the exact QFT. (b) Best degree against gate error. The simulated $d^*$ is interpolated between degrees, and PFA-TQFT is drawn before rounding down.}
+    \label{fig:dstar}
+\end{figure}
+
+\subsection{How the best degree depends on the gate error}
+
+Figure~\ref{fig:dstar}(b) shows $d^*$ for the H2 value $b=0.241$. The simulated points follow our rule and lie between the two published ones. We fitted $d^* = a + s\log_2(1/\varepsilon) + c_n\log_2 n$ (Table~\ref{tab:slopes}). For $b=0.241$ the slope $s$ is 0.516. This agrees with our prediction of $1/2$ and rules out the slope of 1 in PFA-TQFT. The errors at which $d^*$ changes from one degree to the next are also within 4\% of the predicted values for $d=5$, 6 and 7, averaged over $n$.
+
+\begin{table}[H]
+\centering
+\caption{Slope of $d^*$ against $\log_2(1/\varepsilon)$ and coefficient of $\log_2 n$ in Task A}
+\label{tab:slopes}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Gate error} & \textbf{Predicted $s$} & \textbf{Fitted $s$} & \textbf{Fitted $c_n$} \\
+\hline
+$b=1$ (uniform) & 0.5 & 0.505 [0.493, 0.514] & 0.23 [$-0.03$, 0.52] \\
+\hline
+$b=0.241$ (H2 value) & 0.5 & 0.516 [0.499, 0.542] & 0.26 [$-0.04$, 0.57] \\
+\hline
+$b=0.05$ & between & 0.588 [0.535, 0.657] & 0.23 [$-0.05$, 0.55] \\
+\hline
+$b=0$ & 1 & 0.689 [0.516, 0.975] & 3.15 [1.48, 5.37] \\
+\hline
+\end{tabular}
+\end{table}
+
+The case $b=0$ did not confirm the prediction. Its curves are so flat near the top that shot noise often picks the best degree, so the result is inconclusive. A later exact calculation gave 0.946 [0.919, 0.971], which supports a slope near 1 but is not a blind test.
+
+\subsection{Blind test on the adder and phase estimation}
+
+Table~\ref{tab:blind} compares the rules with the simulated $d^*$ on two tasks that were not used to build the rule. Our rule was exactly right in 11 of 12 settings and inside the 95\% interval in all 12. The one miss, in Task C, is by one degree. (For Task C we saved the best degree of the model's full score curve; Eq.~(\ref{eq:rule}) gives the same values.) With a uniform error ($b=1$) our formula is right in only 2 of 12, so the angle dependence matters. PFA-TQFT is right in 4, all of them at $n\le6$, where it simply returns the exact QFT. The $\log_2 n$ rule is never right.
+
+\begin{table}[H]
+\centering
+\caption{Blind test with $b=0.241$. ``Sim.'' is the simulated $d^*$ with its 95\% interval}
+\label{tab:blind}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+ & & & \multicolumn{4}{c|}{$\varepsilon=1.28\times10^{-3}$} & \multicolumn{4}{c|}{$\varepsilon=10^{-2}$} \\
+\hline
+\textbf{Task} & $n$ & $\lfloor\log_2 n\rfloor$ & \textbf{Sim.} & \textbf{Ours} & $b=1$ & PFA & \textbf{Sim.} & \textbf{Ours} & $b=1$ & PFA \\
+\hline
+B & 4  & 2 & 4 [4, 4]  & 4 & 4 & 4  & 4 [4, 4] & 4 & 3 & 4 \\
+\hline
+B & 6  & 2 & 6 [5, 6]  & 6 & 5 & 6  & 4 [4, 5] & 4 & 3 & 6 \\
+\hline
+B & 8  & 3 & 6 [5, 8]  & 6 & 5 & 8  & 4 [4, 4] & 4 & 3 & 8 \\
+\hline
+C & 6  & 2 & 6 [5, 6]  & 6 & 6 & 6  & 5 [5, 6] & 5 & 4 & 6 \\
+\hline
+C & 8  & 3 & 7 [6, 8]  & 7 & 6 & 8  & 6 [5, 6] & 5 & 4 & 8 \\
+\hline
+C & 10 & 3 & 7 [6, 10] & 7 & 6 & 10 & 5 [5, 6] & 5 & 4 & 9 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{What it costs to follow each rule}
+
+Figure~\ref{fig:loss} shows the accuracy lost by using each rule instead of the simulated $d^*$. The $\log_2 n$ rule removes too many gates and loses 17.0 [15.1, 19.0] points on average over the 78 Task A settings. PFA-TQFT keeps too many and loses 1.9 [1.8, 2.0]. Our rule loses less than 0.01 on average and at most 0.29. At $n=20$ and $\varepsilon=1.22\times10^{-3}$, the simulated error closest to H2, the best degree is 7, with 99 rotations. PFA-TQFT uses 55 more and loses 1.3 points. The exact QFT uses 91 more and loses 2.3. The $\log_2 n$ rule uses 45 fewer and loses 16.1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_loss.pdf}
+    \caption{Accuracy lost in Task A by following each rule ($b=0.241$). Shading: 95\% intervals.}
+    \label{fig:loss}
+\end{figure}
+
+% ================= DISCUSSION =================
+
+\section{Discussion}
+
+\textbf{Why the published rules miss.} The $\log_2 n$ rule does not look at the noise, so better gates do not help it. It matches $d^*$ only at high error and large size (a uniform error of $10^{-2}$ with $n=18$ and 20). PFA-TQFT follows the noise in the right direction, but comes from a worst-case bound that is linear in the dropped angle. The average loss is quadratic, so the rule keeps gates for too long. Both rules were made for other goals and noise models, so they may still hold there.
+
+\textbf{What is new and what is not.} The idea of balancing truncation against noise, the $4^{-d}$ loss \cite{nam2013} and the slope of $1/2$ for uniform error, which already follows from \cite{bogdanov}, were known. The general rule of \cite{escofet} reduces to ours for $c=4$ if the cost of one native gate is used, and the adder design is that of \cite{white}. To our knowledge, the new parts are the rule for an angle-dependent gate error, with its change of slope, the noise balance for this adder ($c=16$), and the blind test.
+
+\textbf{Practical use.} For $b=0.241$ and tasks like A and C, the rule gives $d^*=8$ for errors between $1.5\times10^{-4}$ and $6.1\times10^{-4}$, 7 up to $2.4\times10^{-3}$, 6 up to $9.1\times10^{-3}$, and 5 above that, up to $3.3\times10^{-2}$. If $n$ is smaller than this value, the exact QFT should be used.
+
+\textbf{Other kinds of error.} With a fixed over-rotation after each gate instead of a random error of the same size ($10^{-3}$), $d^*$ in Task A was still 5 or 6 for $n=8$ to 20. 
+
+\textbf{Limitations.}
+\begin{itemize}[nosep]
+    \item The simulations use the same error law as the rule. They test our approximations, not how the real H2 behaves. Memory errors, crosstalk and leakage are left out.
+    \item The rule has no $n$, but a weak dependence on $n$ is not excluded (Table~\ref{tab:slopes}).
+    \item Tasks B and C were tested only up to $n=8$ and $n=10$, where the limit $d\le n$ makes some settings easy. We also knew their $d^*$ under uniform noise beforehand.
+    \item The data sheet defines $\varepsilon$ as a fault probability, but we used it as an average gate error. Converting it does not change any predicted $d^*$ for $n=4$ to 20.
+\end{itemize}
+
+% ================= CONCLUSION =================
+
+\section{Conclusion}
+
+We compared the exact and approximate QFT on three tasks by H2-like local simulation. Dropping small rotations improves accuracy and removes about half of the gates at 20 qubits. The best degree follows a simple balance: keep a rotation only while it removes more error than it adds. With an angle-dependent gate error, this rule gave the simulated degree in 11 of 12 blind settings, while the published rules cut too much or too little. The noise model matters: with a uniform error, the same formula was right in only 2 of the 12. The main limitation is that nothing was run on a real device. Future work should do this and add memory and crosstalk errors.
+
+% ================= REFERENCES =================
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{barenco}
+A. Barenco, A. Ekert, K.-A. Suominen, and P. T\"orm\"a, ``Approximate quantum Fourier transform and decoherence,'' \textit{Phys. Rev. A}, vol. 54, pp. 139--146, 1996.
+
+\bibitem{basili}
+R. A. M. Basili \textit{et al.}, ``Performance evaluations of signed and unsigned noisy approximate quantum Fourier arithmetic,'' \textit{J. Supercomput.}, vol. 81, no. 15, art. 1465, 2025.
+
+\bibitem{pfa}
+A. Balasubramaniam and B. Surendiran, ``Phase-fidelity-aware truncated quantum Fourier transform for scalable phase estimation on NISQ hardware,'' arXiv:2604.05456, 2026.
+
+\bibitem{nam2013}
+Y. S. Nam and R. Bl\"umel, ``Scaling laws for Shor's algorithm with a banded quantum Fourier transform,'' \textit{Phys. Rev. A}, vol. 87, 032333, 2013.
+
+\bibitem{bogdanov}
+Yu. I. Bogdanov, N. A. Bogdanova, D. V. Fastovets, and V. F. Lukichev, ``Study of the effect of quantum noise on the accuracy of the Schr\"odinger equation simulation on a quantum computer using the Zalka--Wiesner method,'' arXiv:2201.03068, 2022.
+
+\bibitem{white}
+G. A. L. White, C. D. Hill, and L. C. L. Hollenberg, ``Truncated phase-based quantum arithmetic: Error propagation and resource reduction,'' \textit{Phys. Rev. A}, vol. 108, 052608, 2023.
+
+\bibitem{agrawal}
+G. Agrawal \textit{et al.}, ``Tradeoff between noise and banding in a quantum adder with qudits,'' \textit{Phys. Rev. A}, vol. 111, 032408, 2025.
+
+\bibitem{escofet}
+P. Escofet \textit{et al.}, ``Quantum circuit pruning: Improving fidelity via compilation-aware circuit approximation,'' arXiv:2601.13322, 2026.
+
+\bibitem{nam2015}
+Y. S. Nam and R. Bl\"umel, ``Analytical formulas for the performance scaling of quantum processors with a large number of defective gates,'' \textit{Phys. Rev. A}, vol. 92, 042301, 2015.
+
+\bibitem{h2}
+Quantinuum, ``System Model H2 Emulator Product Data Sheet,'' version 1.2, Jun. 4, 2024.
+
+\end{thebibliography}
+
+\end{document}
