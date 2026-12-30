@@ -1,6 +1,7 @@
 % Report section for task 4.6. Include with \input{dstar_model}; needs amsmath, booktabs, graphicx, natbib.
 % Numbers: notes/m4_angle_results.md, results/angle_slopes.csv, results/angle_jumps.csv,
-% results/strong_test_cells.csv, results/dstar_model_taskA.csv, results/dstar_model_test_BC.csv. Prior work: notes/novelty_check.md.
+% results/strong_test_cells.csv, results/dstar_model_taskA.csv, results/dstar_model_test_BC.csv, results/exact_b0_slope.csv,
+% results/exact_b0_jumps.csv. Prior work: notes/novelty_check.md.
 \section{A model for the optimal degree}
 \label{sec:dstar-model}
 
@@ -66,7 +67,9 @@ The uniform rule was derived after we had seen the first Task A sweep. It matche
   \label{fig:slope}
 \end{figure*}
 
-The case $b=0$ did not confirm the prediction: the interval excludes a slope of $1$. Its success curves are so flat beyond $d\approx10$ that shot noise often picks the best degree. Adding the same shot noise to the model's own curves gives slopes between 0.60 and 1.07, so this case neither supports nor rejects the model.
+The sampled case $b=0$ did not confirm the prediction: the interval excludes a slope of $1$. Its success curves are so flat beyond $d\approx10$ that shot noise often picks the best degree. Adding the same shot noise to the model's own curves gives slopes between 0.60 and 1.07, so the sampled data neither support nor reject the model.
+
+We therefore computed the $b=0$ success probabilities exactly, under the same noise model and for the same inputs. This calculation was made after the sweep was seen, so it checks the approximations in Eq.~\eqref{eq:dstar} and is not a blind test. Over the settings where the rule gives $d^*<n$, and with errors added around the switches at $d=8$ to $12$, the slope is $0.946$ with a 95\% interval of $[0.919, 0.971]$ over inputs. This excludes $1/2$ and is close to, but below, the limit of $1$. For $n=16$ and $20$ the switches at $d=6$ to $11$ lie at 0.94 to 1.04 of the predicted errors. At $n=12$ they lie lower, at 0.80 of the prediction for $d=6$ and 0.55 for $d=9$. There are two reasons. The rule uses the gain of a qubit far from the end of the register, but a qubit with only $m$ omitted rotations gains less by a factor $1-2^{-m}$. Averaged over all inputs, this puts the switches at 0.84 and 0.71 for $n=12$, and at 0.81 to 0.93 for $n=16$ and $20$. The rest comes from our 20 inputs, which lower the values at $n=12$ and raise them at $n=16$ and $20$.
 
 \paragraph{Blind test (Tasks B and C).} With $b=0.241$ fixed, we predicted $d^*$ for 12 settings of the adder and of phase estimation (Table~\ref{tab:blind}). The predictions were committed on 29 December 2026 at 00:55 (UTC+5:30), before the first run, and the results at 10:02 the same day. Equation~\eqref{eq:dstar} gave the measured degree in 11 of them and lay inside the 95\% interval in all 12. The one miss is Task C at $n=8$, $\varepsilon=10^{-2}$, where we measured 6 and predicted 5. The uniform rule gave the measured degree in 2 of 12, so the angle dependence matters even at this size.
 
@@ -115,7 +118,7 @@ Several parts of this model were known (Table~\ref{tab:related}). \citet{Barenco
 
 We therefore do not claim the balance argument, the quadratic loss or the slope of $1/2$ for uniform error as new. To our knowledge, the following are:
 \begin{enumerate}
-  \item an explicit rule for $d^*$ when the stochastic gate error has a constant part and a part linear in the angle, as on the H-series, including the change of slope from $1/2$ to $1$ as $b$ goes to zero (the $b=0$ limit is derived, not confirmed);
+  \item an explicit rule for $d^*$ when the stochastic gate error has a constant part and a part linear in the angle, as on the H-series, including the change of slope from $1/2$ to $1$ as $b$ goes to zero (at $b=0$ the slope is supported by an exact calculation, not by the sampled test);
   \item the balance between truncation loss and gate error for that adder, which gives $c=16$ (the adder design itself is not new);
   \item a test with predictions fixed in advance, on three tasks, which separates this rule from the two published heuristics.
 \end{enumerate}
