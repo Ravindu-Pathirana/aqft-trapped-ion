@@ -214,7 +214,7 @@ def compare(results: Path = RESULTS, figures: Path = FIGURES) -> pd.DataFrame:
     print(s.to_string(index=False))
     print("Task B closed form inside CI:",
           round(((closed.closed >= closed.d_lo) & (closed.closed <= closed.d_hi)).mean(), 2))
-    plot_bc(r, figures / "fig_dstar_model_BC.png")
+    plot_bc(r, figures / "fig_dstar_check_BC.png")
     return r
 
 
