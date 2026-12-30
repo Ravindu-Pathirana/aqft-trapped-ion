@@ -31,3 +31,7 @@ The exact-match rate and mean |error| are reported for all three rules.
 ## Addendum, 29 December 2026: superseded before running
 
 Neither test above was run. The main model changed to an angle-dependent two-qubit error, so `src/angle_sweep.py` replaces the threshold sweep (its b = 1 case covers the same jumps) and `src/angle_test_bc.py` replaces the strong B/C test. The text above is unchanged.
+
+## Addendum, 30 December 2026: files moved
+
+The code and predictions are now in `legacy/`, unchanged in content apart from paths in the code: `legacy/threshold_sweep.py`, `legacy/strong_test.py`, `legacy/results/threshold_predictions.csv` and `legacy/results/dstar_model_predictions_BC_strong.csv`. The paths in the text above are the original ones.
