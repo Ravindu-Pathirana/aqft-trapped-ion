@@ -113,24 +113,24 @@ We worked in three steps, described below. Everything ran on our own computers w
 
 \subsection{Step 1: Circuits and test tasks}
 
-We wrote one function that builds the AQFT for any $n$ and $d$. For $n\le10$ we checked it against the NumPy Fourier transform. We then used it in three tasks whose correct output is known:
+We wrote one function that builds the AQFT for any $n$ and $d$. We checked its full matrix against the NumPy Fourier transform for up to 10 qubits, because larger matrices need too much memory. The experiments use up to 20 qubits, in three tasks with a known ideal output:
 \begin{itemize}[nosep]
     \item \textbf{Task A, known answer} ($n$ qubits). Prepare the Fourier state of a random number $x$ with one-qubit gates, then apply the inverse AQFT. The output should be $x$.
     \item \textbf{Task B, adder} ($2n$ qubits). Apply the AQFT to $y$, add $x$ with controlled rotations, and apply the inverse AQFT. The output should be $x+y$ (modulo $2^n$).
-    \item \textbf{Task C, phase estimation} ($n+1$ qubits). Estimate a random phase; the last step is the inverse AQFT.
+    \item \textbf{Task C, phase estimation} ($n+1$ qubits). Write a random phase into $n$ counting qubits, then apply the inverse AQFT to read it. The ideal output is a spread of values, so the score is the total variation distance from it: half the sum of the absolute differences in probability (0 is perfect).
 \end{itemize}
-Only the AQFT parts are truncated. Tasks A and B are scored by the share of correct shots, rescaled in the uniform and over-rotation runs so that random output scores 0. Task C is scored by the total variation distance from the ideal output (0 is perfect). One ``point'' is 0.01 of a score.
+Only the AQFT parts are truncated. Tasks A and B are scored by the share of correct shots, rescaled in the uniform and over-rotation runs so that random output scores 0. One ``point'' is 0.01 of a score.
 
 \subsection{Step 2: Noise and simulation runs}
 
-After each gate we add a random (depolarising) error, and each measured bit can flip with a small readout error. One-qubit gates have error $3\times10^{-5}$ and $R_Z$ rotations are free. Each controlled rotation $R_k$ counts as one native two-qubit gate with error
+Each gate is followed by a random (depolarising) error, and bits can flip at readout. One-qubit gates have error $3\times10^{-5}$ and $R_Z$ is free. Each $R_k$ is one two-qubit gate with error
 \begin{equation}
     \varepsilon_k = \varepsilon\left[\,b + 2(1-b)\,2^{-k}\right].
     \label{eq:noise}
 \end{equation}
 Here $b$ is the part of the error that does not shrink with the angle. With $b=1$ every gate has the same error (the \emph{uniform} model). The H2 data sheet \cite{h2} gives $b=0.241$ and $\varepsilon=1.28\times10^{-3}$.
 
-Every run in Table~\ref{tab:runs} followed the same procedure: (i) draw random inputs with a fixed seed; (ii) simulate every degree from 2 to $n$ on the same inputs; (iii) average the score over the inputs; (iv) take the degree with the best average as $d^*$. Ranges in square brackets are 95\% intervals from 1,000 bootstrap resamples. Tasks B and C ran on Aer. For Task A we wrote a faster sampler that follows one phase per qubit, not $2^n$ amplitudes. It agreed with Aer in 630 runs up to $n=16$.
+Every run in Table~\ref{tab:runs} had three steps: (i) draw random inputs with a fixed seed; (ii) simulate every degree from 2 to $n$ on them; (iii) take the degree with the best average score as $d^*$. Ranges in square brackets are 95\% intervals from 1,000 bootstrap resamples. Tasks B and C ran on Qiskit Aer. For Task A we wrote a faster sampler that follows one phase per qubit, not $2^n$ amplitudes. It agreed with Qiskit Aer in 630 runs up to $n=16$; above that, Aer is slow.
 
 \begin{table}[H]
 \centering
@@ -164,7 +164,7 @@ Raising the degree from $d$ to $d+1$ adds the gates $R_{d+1}$. In Task A, each o
 \end{equation}
 We use $c=4$ for Tasks A and C. The adder has two transforms, which doubles the noise cost, and their truncation errors partly cancel, which halves the gain, so $c=16$.
 
-We tested the rule in two ways. The \emph{angle sweep} ($b=1$, 0.241, 0.05 and 0) checks how fast $d^*$ grows. For small errors, the rule says that $d^*$ rises by $1/2$ each time $\varepsilon$ is halved if $b>0$, and by 1 if $b=0$. PFA-TQFT always predicts 1. The \emph{blind test} ($b=0.241$) checks $d^*$ itself on Tasks B and C. We saved the predictions for both in our repository before the runs. The first B and C runs came before any prediction for them, so they are only a consistency check.
+We tested the rule in two ways, with the predictions saved in our repository before the runs. The \emph{slope test} uses the angle sweep ($b=1$, 0.241, 0.05 and 0). We interpolate $d^*$ between degrees and fit $d^* = a + s\log_2(1/\varepsilon) + c_n\log_2 n$, so the slope $s$ is the rise in $d^*$ each time $\varepsilon$ is halved. For small errors our rule predicts $s=1/2$ if $b>0$ and $s=1$ if $b=0$, while PFA-TQFT always predicts 1. The \emph{blind test} ($b=0.241$) compares $d^*$ itself on Tasks B and C. The first B and C runs came before their predictions, so they are only a consistency check.
 
 % ================= RESULTS AND ANALYSIS =================
 
@@ -185,7 +185,7 @@ Truncation also saves gates. After compiling for H2 at $n=20$, degree 6 needs 85
 
 \subsection{How the best degree depends on the gate error}
 
-Figure~\ref{fig:dstar}(b) shows $d^*$ for the H2 value $b=0.241$. The simulated points follow our rule and lie between the two published ones. We fitted $d^* = a + s\log_2(1/\varepsilon) + c_n\log_2 n$ (Table~\ref{tab:slopes}). For $b=0.241$ the slope $s$ is 0.516. This agrees with our prediction of $1/2$ and rules out the slope of 1 in PFA-TQFT. The errors at which $d^*$ changes from one degree to the next are also within 4\% of the predicted values for $d=5$, 6 and 7, averaged over $n$.
+Figure~\ref{fig:dstar}(b) shows $d^*$ for the H2 value $b=0.241$. The simulated points follow our rule and lie between the two published ones. Table~\ref{tab:slopes} gives the slope test. For $b=0.241$ the slope $s$ is 0.516. This agrees with our prediction of $1/2$ and rules out the slope of 1 in PFA-TQFT. The errors at which $d^*$ changes from one degree to the next are also within 4\% of the predicted values for $d=5$, 6 and 7, averaged over $n$.
 
 \begin{table}[H]
 \centering
