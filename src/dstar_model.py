@@ -214,7 +214,7 @@ def compare(results: Path = RESULTS, figures: Path = FIGURES) -> pd.DataFrame:
     print(s.to_string(index=False))
     print("Task B closed form inside CI:",
           round(((closed.closed >= closed.d_lo) & (closed.closed <= closed.d_hi)).mean(), 2))
-    plot_bc(r, figures / "fig_dstar_model_BC.png")
+    plot_bc(r, figures / "fig_dstar_check_BC.png")
     return r
 
 
@@ -236,7 +236,7 @@ def plot_bc(r: pd.DataFrame, path: Path) -> None:
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_ylabel("optimal degree d*")
     axes[1].legend(frameon=False, fontsize=8, loc="upper left")
-    fig.suptitle("Out-of-sample test: model fixed on Task A, predicting Tasks B and C", fontsize=10)
+    fig.suptitle("Out-of-sample consistency check: model fixed on Task A, applied to Tasks B and C", fontsize=10)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
