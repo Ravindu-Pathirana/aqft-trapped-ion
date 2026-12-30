@@ -11,3 +11,6 @@ __pycache__/
 
 # Output of --dry-run
 results/dry_run_*.csv
+
+# Output of legacy/job_list.py
+results/local_jobs.csv
