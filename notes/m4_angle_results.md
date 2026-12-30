@@ -44,6 +44,10 @@ Errors where d* switches from d + 1 to d (`results/eps_jump_table.csv`):
 | `results/dstar_angle_predictions.csv` (4.4) | `09d1aca7511689953c0ff002130968393acec1a0` | 29 Dec, 00:53 | `09d1aca` |
 | `results/dstar_angle_predictions_BC.csv` (4.5) | `673af1eb096c66bb97a0424ae573e26da2673013` | 29 Dec, 00:55 | `6c9fb43`, `4d0a7ae` |
 
+The 4.5 runs started at 01:11 and their results were committed at 10:02 (`85a59d3`). Times are UTC+5:30.
+
+Task 4.5 is the blind test. The earlier check on Tasks B and C (task 4.2) is only an out-of-sample consistency check: its data were committed on 23 December (`29b4f0a`) and its predictions on 27 December (`9d2bd8a`), after the data existed.
+
 The model code (4.3) is commit `3cfb98ef46bb7fc64c650f3f7c53d4fe21cd65d1`.
 
 ## Task 4.4: slope and jumps, Task A

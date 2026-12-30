@@ -31,3 +31,9 @@ For each task separately, over all (n, eps2q) cells in the data:
 3. Task B only: the closed form (Task A value - 1) lies inside the interval in at least 80% of cells.
 
 Caveat: these runs use 5 inputs x 1000 shots, so the intervals are wide and criterion 1 is lenient. The exact-match rate is reported alongside it. A stronger test needs more inputs and shots (task 4.5).
+
+## Addendum, 30 December 2026: status of this test
+
+Task 4.2 is an **out-of-sample consistency check (predictions written after the data existed)**, not a blind test or a preregistration of the runs. The B and C data were committed on 23 December (`29b4f0a`), and this note and its predictions on 27 December (`9d2bd8a`). What was fixed in advance is the comparison, not the data.
+
+The blind test is task 4.5: predictions committed on 29 December at 00:55 (`673af1e`), results at 10:02 (`85a59d3`), UTC+5:30. It has a limit of its own: d* under uniform noise was already known at similar errors. The text above is unchanged.

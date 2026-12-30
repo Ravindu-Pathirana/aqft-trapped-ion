@@ -12,10 +12,11 @@
 
 | Task | Content | State |
 |---|---|---|
-| 4.1, 4.2 | Uniform model (b = 1), checked on Tasks A, B and C | done |
+| 4.1 | Uniform model (b = 1), checked on Task A | done |
+| 4.2 | Out-of-sample consistency check on Tasks B and C (predictions written after the data existed; not blind) | done |
 | 4.3 | Angle-dependent model and noise | done |
 | 4.4 | Slope and threshold tests for b = 1, 0.241, 0.05, 0 | done; b = 0 inconclusive |
-| 4.5 | Blind test on Tasks B and C | done, all criteria passed |
+| 4.5 | Blind test on Tasks B and C (predictions committed 29 Dec 00:55, results 10:02) | done, all criteria passed |
 | 4.6 | Novelty check (`notes/novelty_check.md`) and report section (`report/dstar_model.tex`) | section, related-work table and parameter check done; one paper still to read |
 
 **In the repository**
