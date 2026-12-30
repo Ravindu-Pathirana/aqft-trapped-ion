@@ -22,7 +22,7 @@ Searched on 29 December 2026: Consensus (3 searches), web search, arXiv listing 
 
 ## What we did not find elsewhere
 
-1. A rule for d* when the stochastic gate error has a constant part and a part linear in the angle, and the change of slope from 1/2 to 1 as b goes to 0. The slope 1/2 at b = 1 is not new (Bogdanov et al.). Our b = 0 run was inconclusive, so call this limit derived, not confirmed.
+1. A rule for d* when the stochastic gate error has a constant part and a part linear in the angle, and the change of slope from 1/2 to 1 as b goes to 0. The slope 1/2 at b = 1 is not new (Bogdanov et al.). Our sampled b = 0 run was inconclusive. An exact calculation made afterwards gives a slope of 0.946 (0.919 to 0.971), so say "supported by an exact calculation", not "confirmed by a test".
 2. The balance of truncation loss against gate error for the adder, c = 16. Claim only the balance: truncating the transforms more than the addition is White et al.'s design.
 3. A test with predictions committed before the runs, on three tasks, against both published heuristics.
 4. The reason PFA-TQFT is too high: its bound is linear in the omitted angle, the average loss is quadratic, and its rule compares an angle with a probability.

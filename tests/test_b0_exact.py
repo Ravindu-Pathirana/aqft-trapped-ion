@@ -37,3 +37,13 @@ def test_fit_on_the_models_own_curves():
     mean = {n: v.mean(-1) for n, v in f.curves(f.SIZES, eps, CFG["seed"]).items()}
     r = f.slope_fit(mean, {n: v[None] for n, v in mean.items()}, eps, f.uncapped(f.SIZES, eps))
     assert r["s"] == pytest.approx(1, abs=0.1) and r["s_lo"] == pytest.approx(r["s"])
+
+
+@pytest.mark.parametrize("d", [6, 9])
+def test_finite_size_shift_of_the_jump(d):
+    """Averaged over every input at n = 12, the jump is mean(1 - 2^-m) of the formula, m = 1..n-d."""
+    n, x = 12, np.arange(2**12)
+    low, high = (np.mean([task_a_success(n, k, v) for v in x]) for k in (d, d + 1))
+    eps_next = 1 - (low / high) ** (1 / (n - d))  # error of R_(d+1) at which both degrees tie
+    ratio = eps_next / 2.0**-d / f.eps_jump(d, 0)
+    assert ratio == pytest.approx(np.mean(1 - 2.0 ** -np.arange(1, n - d + 1)), rel=0.01)
