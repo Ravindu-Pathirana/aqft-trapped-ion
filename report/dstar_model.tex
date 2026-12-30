@@ -1,6 +1,6 @@
 % Report section for task 4.6. Include with \input{dstar_model}; needs amsmath, booktabs, graphicx, natbib.
 % Numbers: notes/m4_angle_results.md, results/angle_slopes.csv, results/angle_jumps.csv,
-% results/strong_test_cells.csv, results/dstar_model_taskA.csv. Prior work: notes/novelty_check.md.
+% results/strong_test_cells.csv, results/dstar_model_taskA.csv, results/dstar_model_test_BC.csv. Prior work: notes/novelty_check.md.
 \section{A model for the optimal degree}
 \label{sec:dstar-model}
 
@@ -37,7 +37,7 @@ with $c=4$ for Task A, and also for Task C, where we take the same balance over.
 
 \subsection{Tests}
 
-The uniform rule was derived after we had seen the first Task A sweep. It matches the measured $d^*$ in 125 of 135 settings, against 25 for PFA-TQFT and 6 for $\lfloor\log_2 n\rfloor$, but that comparison is not an independent test. For the two tests below, the predictions were committed to the repository before the runs.
+The uniform rule was derived after we had seen the first Task A sweep. It matches the measured $d^*$ in 125 of 135 settings, against 25 for PFA-TQFT and 6 for $\lfloor\log_2 n\rfloor$, but that comparison is not an independent test. We then applied the rule, unchanged, to an earlier sweep of Tasks B and C under uniform noise. This is an out-of-sample consistency check, not a blind test: the predictions were written after the data existed. The rule lay inside the 95\% interval in all 18 settings and gave the measured $d^*$ in 12, but with 5 inputs and 1000 shots per setting the intervals are wide. For the two tests below, the predictions were committed to the repository before the runs.
 
 \paragraph{Slope and thresholds (Task A).} We simulated $n=12,16,20$ at every degree, with 20 inputs and $10^5$ shots each, and fitted $d^* = a + s\log_2(1/\varepsilon) + c_n\log_2 n$ (Table~\ref{tab:slopes}, Fig.~\ref{fig:slope}). At $b=0.241$ the slope is $0.516$ with a 95\% interval of $[0.499, 0.542]$. This agrees with $1/2$ and rules out $1$. The errors at which $d^*$ switches, averaged over $n$, are 0.96 to 0.97 of the predicted values for $d=5,6,7$, and the prediction lies in all three intervals.
 
@@ -68,7 +68,7 @@ The uniform rule was derived after we had seen the first Task A sweep. It matche
 
 The case $b=0$ did not confirm the prediction: the interval excludes a slope of $1$. Its success curves are so flat beyond $d\approx10$ that shot noise often picks the best degree. Adding the same shot noise to the model's own curves gives slopes between 0.60 and 1.07, so this case neither supports nor rejects the model.
 
-\paragraph{Blind test (Tasks B and C).} With $b=0.241$ fixed, we predicted $d^*$ for 12 settings of the adder and of phase estimation (Table~\ref{tab:blind}). Equation~\eqref{eq:dstar} gave the measured degree in 11 of them and lay inside the 95\% interval in all 12. The one miss is Task C at $n=8$, $\varepsilon=10^{-2}$, where we measured 6 and predicted 5. The uniform rule gave the measured degree in 2 of 12, so the angle dependence matters even at this size.
+\paragraph{Blind test (Tasks B and C).} With $b=0.241$ fixed, we predicted $d^*$ for 12 settings of the adder and of phase estimation (Table~\ref{tab:blind}). The predictions were committed on 29 December 2026 at 00:55 (UTC+5:30), before the first run, and the results at 10:02 the same day. Equation~\eqref{eq:dstar} gave the measured degree in 11 of them and lay inside the 95\% interval in all 12. The one miss is Task C at $n=8$, $\varepsilon=10^{-2}$, where we measured 6 and predicted 5. The uniform rule gave the measured degree in 2 of 12, so the angle dependence matters even at this size.
 
 \begin{table}[t]
   \caption{Blind test on Tasks B and C (six settings each): settings where a rule gives the measured $d^*$, settings where it lies in the 95\% interval, and mean absolute error in degrees.}
