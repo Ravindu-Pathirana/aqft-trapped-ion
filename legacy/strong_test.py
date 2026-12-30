@@ -1,14 +1,14 @@
 """Strong test of the uniform-error d* model on Tasks B and C. Not run.
 
-Superseded on 29 December 2026, before any run, when the main model became angle dependent:
-src/angle_test_bc.py is the test that replaces it. Kept so that its committed predictions can
+Superseded by task 4.5 (src/angle_test_bc.py) on 29 December 2026, before any run, when the main
+model became angle dependent. Kept so that its committed predictions can
 still be tested. Its files have "uniform" in their names.
 
-    python src/predict_bc.py --strong    first: write the predictions, then commit them
-    python src/strong_test.py time       time runs outside the test grid
-    python src/strong_test.py taskB      run Task B (restart-safe)
-    python src/strong_test.py taskC      run Task C (restart-safe)
-    python src/strong_test.py compare    score the model and the published rules
+    python legacy/strong_test.py predict    first: write the predictions, then commit them
+    python legacy/strong_test.py time       time runs outside the test grid
+    python legacy/strong_test.py taskB      run Task B (restart-safe)
+    python legacy/strong_test.py taskC      run Task C (restart-safe)
+    python legacy/strong_test.py compare    score the model and the published rules
 
 The runs use the grid, noise and simulator of src/run_local_bc.py, without the noiseless rows.
 Measured d* and its 95% interval come from src/task_dependence.py, as in the first test. The
@@ -26,22 +26,22 @@ import pandas as pd
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # so "python src/strong_test.py" finds the src package
+sys.path.insert(0, str(ROOT))  # so "python legacy/strong_test.py" finds the src package
 
 import src.run_local_bc as bc  # noqa: E402
-from src.dstar_model import plot_bc, summary  # noqa: E402
+from src.dstar_model import plot_bc, predictions, summary  # noqa: E402
 from src.dstar_rules import d_basili, d_pfa  # noqa: E402
-from src.predict_bc import STRONG_B, STRONG_C, STRONG_INPUTS  # noqa: E402
+from src.predict_bc import write_once  # noqa: E402
 from src.task_dependence import dependence_table  # noqa: E402
 
-SHOTS = 10_000
-SIZES = {"B": STRONG_B, "C": STRONG_C}
-RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
+INPUTS, SHOTS = 20, 10_000
+SIZES = {"B": (4, 6, 8), "C": (6, 8, 10)}
+RESULTS = FIGURES = ROOT / "legacy/results"  # never the main results/
 PREDICTIONS = RESULTS / "dstar_model_predictions_BC_strong.csv"
 
 
 def grid(cfg: dict, task: str) -> list[dict]:
-    cfg = {**cfg, "inputs_per_n": STRONG_INPUTS, "shots": SHOTS}
+    cfg = {**cfg, "inputs_per_n": INPUTS, "shots": SHOTS}
     return [r for r in bc.sweep_grid(cfg, task, SIZES[task]) if r["noise_tag"] == "h2like"]
 
 
@@ -100,14 +100,17 @@ def report(criterion: str, passed: bool) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["time", "taskB", "taskC", "compare"])
+    ap.add_argument("what", choices=["predict", "time", "taskB", "taskC", "compare"])
     args = ap.parse_args(argv)
     cfg = yaml.safe_load((ROOT / "config/experiment.yaml").read_text())
+    if args.what == "predict":
+        write_once(predictions(SIZES["B"], SIZES["C"], INPUTS), PREDICTIONS)
+        return
     if args.what == "time":
         time_runs(cfg)
         return
     if not PREDICTIONS.exists():
-        ap.error("write and commit the predictions first: python src/predict_bc.py --strong")
+        ap.error("write and commit the predictions first: python legacy/strong_test.py predict")
     if args.what == "compare":
         compare()
     else:

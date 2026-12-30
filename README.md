@@ -56,7 +56,7 @@ To repeat the simulations as well, use a separate clone and move the matching fi
 | `OMP_NUM_THREADS=1 python src/run_local_bc.py taskC --strong --workers 9` | `strong_taskC.csv` |
 | `OMP_NUM_THREADS=1 python src/run_local_bc.py taskB --strong --workers 9 --method matrix_product_state` | `strong_taskB.csv` |
 
-The predictions files (`results/dstar_*predictions*.csv`) were committed before the runs that test them. Never change them.
+Never change a predictions file (`results/*predictions*.csv`). Those for tasks 4.4 and 4.5 (`dstar_angle_predictions.csv`, `dstar_angle_predictions_BC.csv`) were committed before the runs that test them. `dstar_model_predictions_BC.csv` (task 4.2) was written after its data existed, so that test is a consistency check, not a blind test.
 
 ## Layout
 
@@ -73,4 +73,4 @@ The predictions files (`results/dstar_*predictions*.csv`) were committed before 
 | `notes/`, `report/`, `docs/` | Working notes, write-up, proposal and tracker |
 | `scripts/`, `tests/`, `.githooks/` | Setup and checks |
 
-**Not used in the final study:** `legacy/` holds the old emulator code, kept for the record.
+**Not used in the final study:** `legacy/` holds the old emulator code and two superseded tests, kept for the record.

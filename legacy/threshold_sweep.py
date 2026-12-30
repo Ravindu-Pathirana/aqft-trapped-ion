@@ -1,9 +1,12 @@
-"""Does d* switch where the model says it does? Fine sweep around eps_k (task 4.4).
+"""Does d* switch where the uniform model says it does? Fine sweep around eps_k. Not run.
 
-    python src/threshold_sweep.py predict   write results/threshold_predictions.csv, run nothing
-    python src/threshold_sweep.py time      time one n = 20 run outside the test grid
-    python src/threshold_sweep.py run       Task A sweep (restart-safe), then the analysis
-    python src/threshold_sweep.py analyse   the analysis only
+Superseded by task 4.4 (src/angle_sweep.py), whose b = 1 case covers the same jumps. Kept with its
+committed predictions, for the record.
+
+    python legacy/threshold_sweep.py predict   write the predictions, run nothing
+    python legacy/threshold_sweep.py time      time one n = 20 run outside the test grid
+    python legacy/threshold_sweep.py run       Task A sweep (restart-safe), then the analysis
+    python legacy/threshold_sweep.py analyse   the analysis only
 
 The closed form switches from d* = k + 1 to d* = k at eps_k = pi^2 / (4 * 4^k). Two flips are
 predicted: eps_k itself, and eps_flip_curves, where the model's own success curves for degrees
@@ -35,7 +38,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))  # so "python src/threshold_sweep.py" finds the src package
+sys.path.insert(0, str(ROOT))  # so "python legacy/threshold_sweep.py" finds the src package
 
 import src.run_local as rl  # noqa: E402
 from src.analysis import BLUE, INK, MUTED, ORANGE, crossing, interval, style  # noqa: E402
@@ -49,7 +52,7 @@ KS, SIZES = (5, 6, 7), (12, 16, 20)
 FACTORS = (0.5, 0.7, 0.85, 1.0, 1.2, 1.4, 2.0)
 INPUTS, SHOTS = 20, 100_000
 N_BOOT, SEED = 1000, 2026
-RESULTS, FIGURES = ROOT / "results", ROOT / "figures"
+RESULTS = FIGURES = ROOT / "legacy/results"  # never the main results/
 PREDICTIONS, SWEEP = RESULTS / "threshold_predictions.csv", RESULTS / "threshold_sweep.csv"
 
 

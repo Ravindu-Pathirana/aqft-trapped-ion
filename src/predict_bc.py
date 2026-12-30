@@ -1,7 +1,6 @@
-"""Model predictions of d* for Tasks B and C. Reads no measured results (tasks 4.2, 4.5).
+"""Model predictions of d* for Tasks B and C. Reads no measured results (task 4.2).
 
-    python src/predict_bc.py            the first test: 5 inputs
-    python src/predict_bc.py --strong   the strong test: 20 inputs, B n = 4-8, C n = 6-10
+    python src/predict_bc.py
 
 The model is in src/dstar_model.py. Predictions are written once: if the file exists, the
 new ones are only compared with it, so a committed prediction is never changed.
@@ -20,8 +19,6 @@ sys.path.insert(0, str(ROOT))  # so "python src/predict_bc.py" finds the src pac
 
 from src.dstar_model import N_B, N_C, predictions  # noqa: E402
 
-STRONG_B, STRONG_C, STRONG_INPUTS = (4, 6, 8), (6, 8, 10), 20
-
 
 def write_once(table: pd.DataFrame, path: Path) -> bool:
     """Write the predictions, or check them against the file. True if newly written."""
@@ -38,15 +35,11 @@ def write_once(table: pd.DataFrame, path: Path) -> bool:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--strong", action="store_true", help="predictions for the strong test")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "results")
     args = ap.parse_args(argv)
-    if args.strong:
-        table, name = predictions(STRONG_B, STRONG_C, STRONG_INPUTS), "_strong"
-    else:
-        table, name = predictions(N_B, N_C, 5), ""
+    table = predictions(N_B, N_C, 5)
     print(table.to_string(index=False))
-    write_once(table, args.out_dir / f"dstar_model_predictions_BC{name}.csv")
+    write_once(table, args.out_dir / "dstar_model_predictions_BC.csv")
 
 
 if __name__ == "__main__":
